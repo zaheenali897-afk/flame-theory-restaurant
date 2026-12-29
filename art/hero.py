@@ -265,7 +265,7 @@ def pose(f, root, G, cam):
     else: op = SS(0, OPEN, k)-SS(OPEN+HOLD, OPEN+HOLD+CLOSE-1, k); yaw = 118*(k/(TOTAL-IDLE-1))**1.0
     root.rotation_euler = (0, 0, math.radians(yaw+20))
     for i, (n, rest, lift, turn, tilt) in enumerate(LAYERS):
-        g = G[n]; o = min(1, max(0, op*1.18-.18*(1-i/7)*(1-op))) if i else 0   # the top leads, the rest follow
+        g = G[n]; o = op**(1+.35*(1-i/7)) if i else 0   # the top leads, the rest follow; no clamping, so nothing stops short
         g.location.z = rest+lift*o; g.rotation_euler = (math.radians(tilt)*o, math.radians(tilt*.6)*o, math.radians(turn)*o)
     H = 2.46+2.36*op; mid = H/2-.12; dist = 13.5+5.2*op; el = math.radians(8.5+1.5*op); look = Vector((0, 0, mid)); cam.location = look+Vector((0, -dist*math.cos(el), dist*math.sin(el))); cam.rotation_euler = (look-cam.location).to_track_quat('-Z', 'Y').to_euler()
     cam.data.dof.focus_distance = dist-1.0
