@@ -23,7 +23,7 @@ export function Header({ settings }: { settings: Pick<Settings, "brand" | "navig
   const logo = brand.logo ? <img src={src(brand.logo, 480)} alt={brand.name} className="h-9 w-auto" /> : <Wordmark text={brand.name} className="text-[1.25rem] uppercase sm:text-[1.6rem]" />;
   const close = () => menu.current?.close();
   return (
-    <header className={`fixed inset-x-0 top-0 z-50 transition-[translate,background-color,color] duration-500 ease-(--ease-heat) focus-within:translate-y-0 ${away ? "-translate-y-full" : ""} ${solid ? "border-b border-ivory/10 bg-charcoal/95 text-ivory" : clear ? "text-ivory" : "text-obsidian"}`}>
+    <header className={`fixed inset-x-0 top-0 z-50 transition-[translate,background-color,color] duration-500 ease-(--ease-heat) focus-within:translate-y-0 ${away ? "-translate-y-full" : ""} ${solid ? "border-b border-ivory/10 bg-charcoal/95 text-ivory" : clear ? "bg-linear-to-b from-obsidian/75 to-transparent text-ivory" : "text-obsidian"}`}>
       <div className="flex h-(--header) items-center justify-between gap-3 px-(--gutter) sm:gap-6">
         <Link href="/" className="no-underline" aria-label={`${brand.name}, home`}>{logo}</Link>
         <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
