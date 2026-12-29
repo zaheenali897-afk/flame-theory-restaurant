@@ -42,7 +42,7 @@ Text meets 4.5:1 contrast in the default colours. Focus is always visible. Forms
 
 **Fire.** `public/fire` holds a nine-second loop of real, filmed flames, made by `art/fire_plate.py`. Several clips are layered, and each one loops at its own moment, so there is no visible cut. Phones get an upright version. The video is added to the ground as light (`mix-blend-mode: screen`), loads after the page, stops when it is off screen, and stays a still picture for reduced motion or data saving.
 
-**Burger.** `art/hero.py` renders the burger in Blender's path tracer, twice per frame: under studio light, and lit by the fire alone. `art/film.py` adds in-between frames and writes `public/burger`. The page plays the frames on a canvas in step with the scroll, and adds the firelight pass at the brightness the filmed flames have at that moment (`flame-light.ts`), so the food flickers with the fire behind it. No 3D library is sent to the browser.
+**Burger.** `art/hero.py` renders the burger in Blender's path tracer, twice per frame: under studio light, and lit by the fire alone. `art/film.py` adds in-between frames and packs everything into a few files in `public/burger`. The page plays the frames on a canvas in step with the scroll, and adds the firelight pass at the brightness the filmed flames have at that moment (`flame-light.ts`), so the food flickers with the fire behind it. No 3D library is sent to the browser.
 
 **Making them again.**
 

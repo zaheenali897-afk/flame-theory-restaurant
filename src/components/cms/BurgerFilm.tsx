@@ -7,10 +7,10 @@ import LAYOUT from "./burger-layout.json";
 export type HeroState = { play: number; notes: (HTMLElement | null)[] };
 
 // The film: frames 0 to REST are the closed burger swaying, REST to the end lift it apart and put it back.
-// The slow sway has four files per position, the scrolled part two (art/film.py).
+// The slow sway has four frames per position, the scrolled part two (art/film.py).
 const REST = 56, LAST = 186;
 const position = (f: number) => (f < REST ? f / 4 : 14 + (f - REST) / 2);
-const name = (dir: string, pass: string, f: number) => `/burger/${dir}/${pass}-${String(f).padStart(3, "0")}.webp`;
+const STILL = 102;
 type Pair = { key: ImageBitmap; fire: ImageBitmap };
 
 /**
@@ -28,24 +28,38 @@ export default function BurgerFilm({ state, flame, still, active, onReady, onFai
     if (!ctx || !lick) return onFail();
     const small = matchMedia("(max-width: 767px)").matches, net = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection, slow = Boolean(net?.saveData || (net?.effectiveType && net.effectiveType !== "4g"));
     const light = small || slow, dir = light ? "s" : "l", step = light ? 2 : 1, reach = light ? 5 : 9;
-    const files = new Map<number, Promise<[Blob, Blob]>>(), open = new Map<number, Pair>(), opening = new Set<number>();
+    const files = new Map<number, [Blob, Blob]>(), open = new Map<number, Pair>(), opening = new Set<number>();
     let live = true, raf = 0, at = still ? REST : REST - 8, last = 0, started = false, since = 0, drawn = "";
     const abort = new AbortController();
     const snap = (f: number) => Math.round(f / step) * step;
 
-    const get = (f: number) => {
-      let p = files.get(f);
-      if (!p) {
-        const one = async (pass: string) => { const r = await fetch(name(dir, pass, f), { signal: abort.signal }); if (!r.ok) throw new Error(String(r.status)); return r.blob(); };
-        p = Promise.all([one("key"), one("fire")]); p.catch(() => files.delete(f)); files.set(f, p);
+    // Each part of the film is one file, read as it arrives (layout: art/film.py). Hundreds of single pictures would be slow,
+    // and could look like an attack to the host when several visitors share an address.
+    const load = async (part: string, tries = 2): Promise<void> => {
+      try {
+        const res = await fetch(`/burger/${part}-${dir}.bin`, { signal: abort.signal }); if (!res.ok || !res.body) throw new Error(String(res.status));
+        const reader = res.body.getReader(); let buf = new Uint8Array(1 << 16), end = 0, pos = 0, index: number[][] | null = null, i = 0;
+        for (;;) {
+          const { done, value } = await reader.read(); if (done) break;
+          if (end + value.length > buf.length) { const bigger = new Uint8Array(Math.max(buf.length * 2, end + value.length)); bigger.set(buf.subarray(0, end)); buf = bigger; }
+          buf.set(value, end); end += value.length;
+          if (!index && end >= 4) { const n = new DataView(buf.buffer).getUint32(0, true); if (end >= 4 + n) { index = JSON.parse(new TextDecoder().decode(buf.subarray(4, 4 + n))) as number[][]; pos = 4 + n; } }
+          while (index && i < index.length && end >= pos + index[i][1] + index[i][2]) {
+            const [f, k, l] = index[i++], cut = (n: number) => new Blob([buf.slice(pos, (pos += n))], { type: "image/webp" });
+            files.set(f, [cut(k), cut(l)]);
+          }
+        }
+        if (!index || i < index.length) throw new Error("cut short");
+      } catch (e) {
+        if (!live) return; if (tries < 1) throw e;
+        await new Promise((r) => setTimeout(r, 1500)); return load(part, tries - 1);
       }
-      return p;
     };
     const decode = async (f: number) => {
-      if (open.has(f) || opening.has(f)) return;
+      const file = files.get(f); if (!file || open.has(f) || opening.has(f)) return;
       opening.add(f);
       try {
-        const [k, l] = await get(f), [key, fire] = await Promise.all([createImageBitmap(k), createImageBitmap(l)]);
+        const [key, fire] = await Promise.all([createImageBitmap(file[0]), createImageBitmap(file[1])]);
         if (!live || Math.abs(f - at) > (reach + 3) * step * 3) { key.close(); fire.close(); } else open.set(f, { key, fire });
       } catch { /* the nearest finished frame stands in */ } finally { opening.delete(f); }
     };
@@ -92,7 +106,7 @@ export default function BurgerFilm({ state, flame, still, active, onReady, onFai
     const tick = (now: number) => {
       raf = 0; if (!live) return;
       const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now;
-      if (still) at = Math.round((LAST + REST) * 0.42);
+      if (still) at = STILL;
       else {
         const p = state.current.play;
         // At rest it breathes: a slow sway through the closed frames. The first scroll carries on from wherever the sway is.
@@ -101,20 +115,15 @@ export default function BurgerFilm({ state, flame, still, active, onReady, onFai
         at = Math.max(0, Math.min(LAST, at));
       }
       tend(); const ok = paint(now); pin(); if (!still) licks();
-      if (ok && !started) { started = true; onReady(); void fill([16, 8]); }
-      if (started && !full && state.current.play > 0.004) { full = true; void fill([4, 2, 1]); }
+      if (ok && !started) { started = true; onReady(); if (!still) void load("coarse").catch(() => {}); }
+      if (started && !full && state.current.play > 0.004) { full = true; void load("fine").catch(() => {}); }
       if (run.current && (!still || !ok)) raf = requestAnimationFrame(tick);
     };
     wake.current = () => { if (!raf && live) { last = performance.now(); raf = requestAnimationFrame(tick); } };
     // A coarse set arrives at once, so a fast scroll always has frames to show. The rest follows the first scroll,
     // which keeps the page light for people who never scroll.
     let full = false;
-    const fill = async (gaps: number[]) => {
-      if (still) return;
-      const order: number[] = []; for (const gap of gaps) for (let f = REST; f <= LAST; f += gap) if (f % step === 0 && !order.includes(f)) order.push(f);
-      let i = 0; const worker = async () => { while (live && i < order.length) await get(order[i++]).catch(() => {}); }; await Promise.all([worker(), worker(), worker(), worker()]);
-    };
-    get(still ? Math.round((LAST + REST) * 0.42 / step) * step : snap(at)).catch(() => { if (live) onFail(); });
+    load(still ? "still" : "sway").catch(() => { if (live && !started) onFail(); });
     size(); wake.current();
     return () => { live = false; abort.abort(); cancelAnimationFrame(raf); ro.disconnect(); for (const p of open.values()) { p.key.close(); p.fire.close(); } open.clear(); };
   }, [state, flame, still, onReady, onFail]);

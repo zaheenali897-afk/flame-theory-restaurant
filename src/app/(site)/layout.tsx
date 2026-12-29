@@ -11,7 +11,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <a href="#main" className="skip">Skip to content</a>
       <SmoothScroll />
       <Header settings={{ brand: settings.brand, navigation: settings.navigation }} />
-      <main id="main" tabIndex={-1} className="min-h-[70svh] outline-none">{children}</main>
+      <main id="main" tabIndex={-1} className="min-h-[70svh] overflow-x-clip outline-none">{children}</main>
       <Footer settings={settings} />
     </CartProvider>
   );

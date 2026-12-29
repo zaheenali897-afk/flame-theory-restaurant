@@ -87,7 +87,7 @@ export function Hero({ s }: { s: Section }) {
               <li key={i} ref={(el) => { state.current.notes[i] = el; }} className="absolute left-0 top-0">
                 <div data-f="layers" className={`absolute top-0 w-[21rem] -translate-y-1/2 transition-opacity duration-500 ${i % 2 ? "left-0" : "right-0 text-right"} ${step >= i || still ? "opacity-100" : "opacity-0"}`}>
                   <span aria-hidden className={`absolute top-1/2 h-0.5 w-16 bg-ember transition-transform duration-700 ease-(--ease-heat) ${i % 2 ? "left-0 origin-left" : "right-0 origin-right"} ${step >= i || still ? "" : "scale-x-0"}`} />
-                  <p className={`flex flex-col rounded-[3px] bg-charcoal/90 px-4 py-2 text-ivory ${i % 2 ? "ml-16" : "mr-16"}`}><strong className="text-2xl font-extrabold leading-none text-ember">{n.reading}</strong><span className="mt-1 font-bold">{n.name}</span><span className="font-reading text-[1.02rem] leading-snug">{n.note}</span></p>
+                  <p className={`flex flex-col rounded-[3px] ${still ? "bg-charcoal" : "bg-charcoal/90"} px-4 py-2 text-ivory ${i % 2 ? "ml-16" : "mr-16"}`}><strong className="text-2xl font-extrabold leading-none text-ember">{n.reading}</strong><span className="mt-1 font-bold">{n.name}</span><span className="font-reading text-[1.02rem] leading-snug">{n.note}</span></p>
                 </div>
               </li>
             ))}

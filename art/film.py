@@ -4,10 +4,10 @@ In-between frames are made with optical flow measured on the studio pass and app
 The closed burger sways slowly and gets four files per rendered position; the opening and closing get two.
     python3 art/film.py <folder with key-NNN.png and fire-NNN.png> public/burger
 """
-import os, sys, cv2, numpy as np
+import json, os, struct, sys, tempfile, cv2, numpy as np
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
-src, out = sys.argv[1:3]; REST, LASTP = 14, 79; IDLE, MOVE = 4, 2
+src, out = sys.argv[1:3]; tmp = tempfile.mkdtemp(); REST, LASTP = 14, 79; IDLE, MOVE = 4, 2
 SIZES = {'l': ((800, 1000), (480, 600), 1), 's': ((480, 600), (320, 400), 2)}
 cv2.setNumThreads(1)
 have = sorted(int(f[4:7]) for f in os.listdir(src) if f.startswith('key-') and f.endswith('.png') and 'part' not in f and os.path.exists(f'{src}/fire-{f[4:7]}.png'))
@@ -24,7 +24,23 @@ def save(x, k, n):
     for d, (ks, fs, step) in SIZES.items():
         if n % step: continue
         s = ks if k == 'key' else fs; y = x if x.shape[1] == s[0] else cv2.resize(x, s, interpolation=cv2.INTER_AREA); al = y[..., 3:]; y = np.concatenate([np.where(al > .002, y[..., :3]/np.maximum(al, .002), 0), al], 2)
-        Image.fromarray((np.clip(y, 0, 1)*255+.5).astype(np.uint8), 'RGBA').save(f'{out}/{d}/{k}-{n:03d}.webp', quality=70 if k == 'key' else 60, alpha_quality=90, method=5)
+        Image.fromarray((np.clip(y, 0, 1)*255+.5).astype(np.uint8), 'RGBA').save(f'{tmp}/{d}/{k}-{n:03d}.webp', quality=70 if k == 'key' else 60, alpha_quality=90, method=5)
+
+def pack():
+    """One download per part of the film instead of hundreds. The page reads each file as it arrives, so frames are stored in the order they are wanted.
+    Layout: header length (uint32, little endian), JSON list of [frame, bytes of key, bytes of fire], then the pictures."""
+    rest, last = REST*IDLE, number(LASTP); seen = set()
+    def by_gap(*gaps):
+        for g in gaps:
+            for n in range(rest, last+1, g):
+                if n not in seen: seen.add(n); yield n
+    sway = [*range(rest-8, rest+1), *range(rest-9, -1, -1)]; seen.update(sway)
+    parts = {'still': [102], 'sway': sway, 'coarse': [*by_gap(8)], 'fine': [*by_gap(4, 2, 1)]}
+    for d, (_, _, step) in SIZES.items():
+        for name, frames in parts.items():
+            data = [(n, *(open(f'{tmp}/{d}/{k}-{n:03d}.webp', 'rb').read() for k in ('key', 'fire'))) for n in frames if n % step == 0]
+            head = json.dumps([[n, len(a), len(b)] for n, a, b in data], separators=(',', ':')).encode()
+            open(f'{out}/{name}-{d}.bin', 'wb').write(struct.pack('<I', len(head)) + head + b''.join(a+b for _, a, b in data))
 
 number = lambda p: round(p*IDLE if p <= REST else REST*IDLE+(p-REST)*MOVE)
 def pair(i):
@@ -35,6 +51,8 @@ def pair(i):
     for n in range(n0+1, n1):
         for k in A: save(between(A[k], B[k], f, (n-n0)/(n1-n0)), k, n)
 if __name__ == '__main__':
-    for d in SIZES: os.makedirs(f'{out}/{d}', exist_ok=True)
+    for d in SIZES: os.makedirs(f'{tmp}/{d}', exist_ok=True)
+    os.makedirs(out, exist_ok=True)
     with ThreadPoolExecutor(int(os.environ.get('T', 3))) as ex: list(ex.map(pair, range(len(have))))
+    pack()
     print(len(have), 'positions,', number(LASTP)+1, 'frames')
