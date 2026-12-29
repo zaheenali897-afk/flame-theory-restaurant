@@ -3,11 +3,11 @@
 | Service | Name |
 | --- | --- |
 | GitHub | `flame-theory-restaurant` |
-| Vercel | `flame-theory`, region Singapore, next to the database |
+| Vercel | `flame-theory`, region Singapore, next to the database. Live at https://flame-theory-peach.vercel.app |
 | Neon | `flame-theory-production` |
 | Supabase Storage | bucket `flame-theory-media` |
 
-A push to `main` deploys. `scripts/vercel-build.mjs` applies migrations, adds starter content if the database is empty, then builds. Preview builds never touch a database, so previews need a `DATABASE_URL` of their own (a Neon branch) to show pages.
+A push to `main` deploys. `scripts/vercel-build.mjs` applies migrations, adds starter content if the database is empty, then builds. Preview builds never run migrations. Previews use the Neon branch `preview`, a separate copy with test data only, through their own `DATABASE_URL` in Vercel. After a schema change, run `npm run db:migrate` with that branch's address.
 
 ## Environment variables
 

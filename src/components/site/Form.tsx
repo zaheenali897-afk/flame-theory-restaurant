@@ -24,7 +24,7 @@ export function Form({ action, onDone, reset, refresh, children, className = "",
   };
   return (
     <Ctx value={{ pending, fields: res && !res.ok ? (res.fields ?? {}) : {} }}>
-      <form ref={form} noValidate={false} onSubmit={submit} className={className} {...rest}>{children}
+      <form ref={form} method="post" noValidate={false} onSubmit={submit} className={className} {...rest}>{children}
         <p role="status" aria-live="polite" className={`w-full font-semibold empty:hidden ${res?.ok ? "" : "field-error !text-base"}`}>{res ? (res.ok ? res.message : res.error) : ""}</p></form>
     </Ctx>
   );

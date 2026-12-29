@@ -2,6 +2,8 @@
 
 A restaurant website with its own management system: menu, ordering, table booking, reviews, customer accounts, and a visual page editor. Built with Next.js, React, TypeScript, Prisma and Postgres.
 
+Live: https://flame-theory-peach.vercel.app
+
 ## Run it
 
 You need Node 22 or newer and a Postgres database.
