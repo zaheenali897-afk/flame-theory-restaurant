@@ -27,4 +27,4 @@ S = {'heat': (heat, OBSIDIAN, dict(cam=(0, -12, 2.6), look=(0, 0, .75), lens=42,
      'layers': (layers, OBSIDIAN, dict(cam=(0, -13, 3.2), look=(0, 0, 2.15), lens=76), (1200, 1500))}
 if __name__ == '__main__':
     for n in sys.argv[1:]:
-        fn, bg, c, res = S[n]; rnd.seed(8); fresh(); fn(); studio(bg, res=tuple(int(r*Q) for r in res), **c); shoot(f'{OUT}/scene-{n}.png', 44 if Q > .6 else 28)
+        fn, bg, c, res = S[n]; rnd.seed(8); fresh(); fn(); studio(bg, res=tuple(int(r*Q) for r in res), **c); shoot(f'{OUT}/scene-{n}.png', 20)

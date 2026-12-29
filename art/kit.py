@@ -14,8 +14,8 @@ def reset():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     s = bpy.context.scene
     s.render.engine = 'CYCLES'; s.cycles.device = 'CPU'
-    s.cycles.samples = 64; s.cycles.use_denoising = True; s.cycles.adaptive_threshold = .03
-    s.cycles.max_bounces = 10; s.cycles.transparent_max_bounces = 12; s.cycles.transmission_bounces = 10
+    s.cycles.samples = 64; s.cycles.use_denoising = True; s.cycles.adaptive_threshold = .05
+    s.cycles.max_bounces = 10; s.cycles.diffuse_bounces = 3; s.cycles.glossy_bounces = 3; s.cycles.transparent_max_bounces = 8; s.cycles.transmission_bounces = 10
     s.view_settings.view_transform = 'AgX'; s.view_settings.look = 'AgX - Medium High Contrast'; s.view_settings.exposure = 1.0; s.cycles.sample_clamp_indirect = 4
     s.render.threads_mode = 'FIXED'; s.render.threads = int(__import__('os').environ.get('T', 16))
     w = bpy.data.worlds.new('w'); s.world = w; w.use_nodes = True

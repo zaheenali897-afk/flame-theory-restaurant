@@ -198,4 +198,4 @@ if __name__ == '__main__':
         n, _, view = n.partition(':'); fn, bg, c = DISH[n]; rnd.seed(8); fresh(); fn(); c = dict(c)
         if view == 'b':  # tighter three-quarter detail
             v = Vector(c['cam'])-Vector(c['look']); v = Matrix.Rotation(math.radians(32), 3, 'Z') @ v; v.z *= .75; c['cam'] = tuple(Vector(c['look'])+v*.8); c['lens'] *= 1.45; c['dof'] = .24
-        studio(bg, res=(int(1120*Q), int(1400*Q)), **c); shoot(f"{OUT}/{n}{'-b' if view else ''}.png", 40 if Q > .6 else 28)
+        studio(bg, res=(int(1120*Q), int(1400*Q)), **c); shoot(f"{OUT}/{n}{'-b' if view else ''}.png", 20)
