@@ -13,14 +13,14 @@ import { Img } from "../site/Img";
 import { Body, Cta, link, str, Title } from "./bits";
 
 export function Stars({ value, className = "" }: { value: number; className?: string }) {
-  return <span role="img" aria-label={`${value.toFixed(value % 1 ? 1 : 0)} out of 5 stars`} className={`relative inline-block whitespace-nowrap text-xl leading-none tracking-[0.1em] ${className}`}><span aria-hidden className="opacity-30">★★★★★</span><span aria-hidden className="absolute inset-0 overflow-hidden text-tomato" style={{ width: `${(value / 5) * 100}%` }}>★★★★★</span></span>;
+  return <span role="img" aria-label={`${value.toFixed(value % 1 ? 1 : 0)} out of 5 stars`} className={`relative inline-block whitespace-nowrap text-xl leading-none tracking-[0.1em] ${className}`}><span aria-hidden className="opacity-30">★★★★★</span><span aria-hidden className="absolute inset-0 overflow-hidden text-ember" style={{ width: `${(value / 5) * 100}%` }}>★★★★★</span></span>;
 }
 export function ReviewItem({ r }: { r: ReviewCard | (Omit<ReviewCard, "product"> & { product: null }) }) {
   return (
     <article className="flex h-full flex-col gap-4 border-t-2 border-(--line) pt-5">
       <Stars value={r.rating} /><p className="reading whitespace-pre-line">{r.body}</p>
       {r.image && <Img url={r.image} alt={`Photo from ${r.displayName}`} sizes="24rem" className="max-h-72 w-full object-cover" />}
-      <footer className="mt-auto text-[0.95rem]"><strong>{r.displayName}</strong>{r.verified && <span className="ml-2 rounded-[3px] bg-sage px-2 py-0.5 text-sm font-semibold text-burgundy">Verified purchase</span>}<br />{r.product && <>{r.product.name}, </>}<time dateTime={r.createdAt}>{new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(r.createdAt))}</time></footer>
+      <footer className="mt-auto text-[0.95rem]"><strong>{r.displayName}</strong>{r.verified && <span className="ml-2 rounded-[3px] bg-ember px-2 py-0.5 text-sm font-semibold text-obsidian">Verified purchase</span>}<br />{r.product && <>{r.product.name}, </>}<time dateTime={r.createdAt}>{new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(r.createdAt))}</time></footer>
     </article>
   );
 }
@@ -98,7 +98,7 @@ export function ImageBand({ s }: { s: Section }) {
   }, { scope: root, dependencies: [on], revertOnUpdate: true });
   return (
     <div ref={root} className="relative"><div data-frame className="h-[92svh] overflow-hidden max-md:h-[64svh]"><div data-zoom className="h-full"><Img url={str(s, "image")} alt={str(s, "alt")} sizes="100vw" data-f="image" className="h-full w-full object-cover [object-position:var(--s-img,center)]" /></div></div>
-      {(str(s, "heading") || link(s, "button")?.label) && <div className="absolute inset-x-0 bottom-0"><div className="wrap flex flex-wrap items-end justify-between gap-4 pb-8 md:pb-12">{str(s, "heading") && <p data-f="heading" className="max-w-[20ch] rounded-[3px] bg-burgundy px-5 py-4 text-2xl font-extrabold leading-[1.02] tracking-tight text-ivory md:text-4xl">{str(s, "heading")}</p>}<Cta s={s} /></div></div>}</div>
+      {(str(s, "heading") || link(s, "button")?.label) && <div className="absolute inset-x-0 bottom-0"><div className="wrap flex flex-wrap items-end justify-between gap-4 pb-8 md:pb-12">{str(s, "heading") && <p data-f="heading" className="max-w-[20ch] rounded-[3px] bg-charcoal px-5 py-4 text-2xl font-extrabold leading-[1.02] tracking-tight text-ivory md:text-4xl">{str(s, "heading")}</p>}<Cta s={s} /></div></div>}</div>
   );
 }
 export function Offer({ s }: { s: Section }) {

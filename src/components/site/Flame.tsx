@@ -1,78 +1,58 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { reducedMotion } from "@/lib/gsap";
+import { FLAME_LIGHT } from "./flame-light";
 
-const VERT = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
-/** A flame drawn as flat, crisp colour bands, ordered by temperature: ground, tomato, blush, cobalt at the base. */
-const FRAG = `precision highp float;
-uniform vec2 r;uniform float t,heat,seed;uniform vec3 c0,c1,c2,c3;
-vec2 h(vec2 p){p=vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3)));return -1.+2.*fract(sin(p)*43758.5453);}
-float n(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(dot(h(i),f),dot(h(i+vec2(1,0)),f-vec2(1,0)),u.x),mix(dot(h(i+vec2(0,1)),f-vec2(0,1)),dot(h(i+vec2(1,1)),f-vec2(1,1)),u.x),u.y);}
-float f(vec2 p){return n(p)+.5*n(p*2.03+7.)+.22*n(p*4.1+3.);}
-void main(){
-  float a=r.x/r.y;vec2 u=gl_FragCoord.xy/r;vec2 p=vec2((u.x-.5)*a,u.y);
-  float w=min(a,1.9);
-  float rise=t*.55;
-  vec2 q=vec2(p.x*1.7+seed,p.y*1.15-rise);
-  float d=f(q+vec2(.55*n(q*1.3+t*.12),0.));
-  float lick=f(vec2(p.x*3.4+seed*2.,p.y*1.9-rise*1.7));
-  float body=1.-pow(abs(p.x)/(w*.62),2.2);
-  float v=body*(.62+.36*heat)-p.y*(.98-.18*heat)+d*(.34+.5*p.y)+lick*.17*(.4+p.y);
-  float e=max(fwidth(v)*1.1,.0012);
-  vec3 c=c0;
-  c=mix(c,c1,smoothstep(-e,e,v-.07));
-  c=mix(c,c2,smoothstep(-e,e,v-(.40-.10*heat)));
-  c=mix(c,c3,smoothstep(-e,e,v-(.72-.34*heat)));
-  gl_FragColor=vec4(c,1.);
-}`;
+/** `heat` goes in (0 to 1, how far the fire has taken hold); the video and the light it gives off come out. */
+export type FlameHandle = { heat: number; light: number; video: HTMLVideoElement | null };
+type Shape = keyof typeof FLAME_LIGHT;
+const SIZE: Record<Shape, string> = { wide: 'video/webm; codecs="av01.0.08M.10"', tall: 'video/webm; codecs="av01.0.05M.10"' };
 
-export type FlameHandle = { heat: number };
+/** AV1 is half the size, but only worth it where the device decodes it in hardware. Everything plays the H.264 file. */
+async function pickFile(shape: Shape) {
+  try {
+    const video = shape === "wide" ? { width: 1920, height: 1080, bitrate: 2.4e6 } : { width: 720, height: 1280, bitrate: 1.6e6 };
+    const r = await navigator.mediaCapabilities.decodingInfo({ type: "file", video: { contentType: SIZE[shape], framerate: 24, ...video } });
+    if (r.supported && r.smooth && r.powerEfficient) return `/fire/${shape}.webm`;
+  } catch { /* fall through */ }
+  return `/fire/${shape}.mp4`;
+}
 
-export function Flame({ control, colors = ["--burgundy", "--tomato", "--blush", "--cobalt"], heat = 0.2, seed = 0, className = "" }: { control?: React.RefObject<FlameHandle>; colors?: [string, string, string, string] | string[]; heat?: number; seed?: number; className?: string }) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  const palette = colors.join();
+/**
+ * Filmed fire on black, added to the ground behind it as light. The first frame is a still picture that paints with the page;
+ * the footage loads once the page is idle, plays only while it is on screen, and never plays for reduced motion or data saving.
+ */
+export function Flame({ control, heat = 0.6, priority = false, className = "" }: { control?: React.RefObject<FlameHandle>; heat?: number; priority?: boolean; className?: string }) {
+  const root = useRef<HTMLDivElement>(null), video = useRef<HTMLVideoElement>(null);
   useEffect(() => {
-    const canvas = ref.current!;
-    const gl = canvas.getContext("webgl", { antialias: false, alpha: false, powerPreference: "low-power" });
-    if (!gl || !gl.getExtension("OES_standard_derivatives")) return; // the CSS background remains
-    const prog = gl.createProgram()!;
-    for (const [type, code] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, "#extension GL_OES_standard_derivatives : enable\n" + FRAG]] as const) {
-      const s = gl.createShader(type)!; gl.shaderSource(s, code); gl.compileShader(s); gl.attachShader(prog, s);
-    }
-    gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
-    gl.useProgram(prog);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(0); gl.bindAttribLocation(prog, 0, "p"); gl.vertexAttribPointer(gl.getAttribLocation(prog, "p"), 2, gl.FLOAT, false, 0, 0);
-    const u = (n: string) => gl.getUniformLocation(prog, n);
-    const css = getComputedStyle(canvas);
-    palette.split(",").forEach((name, i) => {
-      const hex = (name.startsWith("--") ? css.getPropertyValue(name) : name).trim().replace("#", "");
-      gl.uniform3f(u(`c${i}`), ...([0, 2, 4].map((k) => parseInt(hex.slice(k, k + 2), 16) / 255) as [number, number, number]));
-    });
-    gl.uniform1f(u("seed"), seed);
-    const uT = u("t"), uH = u("heat"), uR = u("r");
-    const still = reducedMotion();
-    let raf = 0, visible = false, last = 0, time = 3 + seed, h = heat;
-    const draw = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now; time += dt;
-      const target = control?.current?.heat ?? heat; h += (target - h) * Math.min(1, dt * 5);
-      gl.uniform1f(uT, time); gl.uniform1f(uH, still ? heat : h); gl.drawArrays(gl.TRIANGLES, 0, 3);
-      if (visible && !still) raf = requestAnimationFrame(draw);
+    const el = root.current!, v = video.current!, out = control?.current;
+    const saving = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches || saving) return;
+    const tall = matchMedia("(max-aspect-ratio: 1/1)");
+    let on = false, live = true, raf = 0, shape: Shape = tall.matches ? "tall" : "wide", level = heat;
+    const load = async () => { shape = tall.matches ? "tall" : "wide"; const url = await pickFile(shape); if (!live || v.src.endsWith(url)) return; v.src = url; if (on) v.play().catch(() => {}); };
+    const tick = () => {
+      raf = requestAnimationFrame(tick);
+      const table = FLAME_LIGHT[shape], lit = parseInt(table[Math.floor(v.currentTime * 24) % table.length], 36) / 35;
+      if (out) { out.light = lit; level += (out.heat - level) * 0.12; el.style.setProperty("--fire", (0.86 + level * 0.14).toFixed(3)); }
     };
-    const size = new ResizeObserver(() => {
-      const dpr = Math.min(window.devicePixelRatio, 1.5);
-      canvas.width = Math.max(1, Math.round(canvas.clientWidth * dpr)); canvas.height = Math.max(1, Math.round(canvas.clientHeight * dpr));
-      gl.viewport(0, 0, canvas.width, canvas.height); gl.uniform2f(uR, canvas.width, canvas.height);
-      cancelAnimationFrame(raf); raf = requestAnimationFrame(draw);
-    });
-    const seen = new IntersectionObserver(([e]) => { visible = e.isIntersecting; cancelAnimationFrame(raf); if (visible) { last = performance.now(); raf = requestAnimationFrame(draw); } });
-    // If the browser drops the context, step aside for the plain background instead of showing a broken canvas.
-    const lost = () => { cancelAnimationFrame(raf); canvas.style.visibility = "hidden"; };
-    canvas.addEventListener("webglcontextlost", lost);
-    size.observe(canvas); seen.observe(canvas);
-    return () => { canvas.removeEventListener("webglcontextlost", lost); cancelAnimationFrame(raf); size.disconnect(); seen.disconnect(); };
-  }, [control, heat, seed, palette]);
-  return <canvas ref={ref} aria-hidden className={`block h-full w-full ${className}`} style={{ background: `var(${colors[0]}, ${colors[0]})` }} />;
+    const show = () => { v.style.opacity = "1"; if (out) out.video = v; };
+    let asked = false;
+    const io = new IntersectionObserver(([e]) => {
+      on = e.isIntersecting; cancelAnimationFrame(raf);
+      if (!on) return v.pause();
+      if (!asked) { asked = true; if ("requestIdleCallback" in window) requestIdleCallback(() => void load(), { timeout: 1500 }); else setTimeout(() => void load(), 300); }
+      else v.play().catch(() => {});
+      if (out) tick();
+    }, { rootMargin: "15%" });
+    const swap = () => void (asked && load());
+    v.addEventListener("playing", show); tall.addEventListener("change", swap); io.observe(el);
+    return () => { live = false; io.disconnect(); cancelAnimationFrame(raf); v.removeEventListener("playing", show); tall.removeEventListener("change", swap); v.pause(); v.removeAttribute("src"); v.load(); if (out) out.video = null; };
+  }, [control, heat]);
+  const fit = "absolute inset-0 h-full w-full object-cover object-bottom";
+  return (
+    <div ref={root} aria-hidden className={`pointer-events-none mix-blend-screen ${className}`} style={{ opacity: `var(--fire, ${0.86 + heat * 0.14})` }}>
+      <picture><source media="(max-aspect-ratio: 1/1)" srcSet="/fire/tall.webp" /><img src="/fire/wide.webp" alt="" decoding="async" loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : undefined} className={fit} /></picture>
+      <video ref={video} muted loop playsInline preload="none" tabIndex={-1} disablePictureInPicture className={`${fit} bg-black opacity-0 transition-opacity duration-700`} />
+    </div>
+  );
 }

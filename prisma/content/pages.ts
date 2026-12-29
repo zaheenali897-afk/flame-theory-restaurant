@@ -39,7 +39,7 @@ export const PAGES: SeedPage[] = [
     s("pageHeader", { heading: "A kitchen built around a fire", body: "Flame Theory is a restaurant for people who like the crispy bits. We cook over charcoal, wood and open flame, and we write the temperature next to the dish." }),
     s("imageBand", { image: img("scene-table"), alt: "A full table of dishes" }),
     s("split", { heading: "Why we print the temperature", body: "Heat decides flavour more than any spice does. The same onion is sweet at one temperature and bitter at another.\n\nSo we put the number on the menu. It tells you what kind of dish is coming better than an adjective would.", image: img("blue-flame-burger"), alt: "The Blue Flame Burger", side: "right" }),
-    s("split", { heading: "What to expect", body: "The kitchen is open, so it is warm and it smells of smoke. Dishes arrive when they are ready, in the order the fire finishes them.\n\nTell us about allergies when you order. Everything is cooked in one kitchen and shares the same heat.", image: img("fire-chicken"), alt: "Fire Chicken skewers", side: "left" }, { styles: { base: { bg: "#f0b9b8", text: "#4a0a1f" } } }),
+    s("split", { heading: "What to expect", body: "The kitchen is open, so it is warm and it smells of smoke. Dishes arrive when they are ready, in the order the fire finishes them.\n\nTell us about allergies when you order. Everything is cooked in one kitchen and shares the same heat.", image: img("fire-chicken"), alt: "Fire Chicken skewers", side: "left" }, { styles: { base: { bg: "#29231f", text: "#f1e8d8" } } }),
     s("faq", { heading: "Good to know", items: [
       { q: "Is there anything for vegetarians and vegans?", a: "Yes. Use the filters on the menu page to see only vegetarian, vegan or gluten free dishes." }, { q: "Can I change what is in a dish?", a: "Open the dish and choose from its options, or write a note in special instructions. We will do what we can." },
       { q: "Can I order online?", a: "Yes, for delivery or pickup when the kitchen is open. You pay in cash on delivery or at the counter." }, { q: "Do I need to book?", a: "Booking online holds a table for you. Walk-ins are seated when there is space." },
@@ -47,7 +47,7 @@ export const PAGES: SeedPage[] = [
     s("reserve", { heading: "Come and see it lit", image: img("smoked-lemonade"), alt: "Smoked Lemonade" }),
   ] },
   { slug: "story", title: "Our story", description: "The idea behind the name: what happens to food at each temperature, and why we cook with fire.", sections: [
-    s("pageHeader", { heading: "It starts with a theory", body: "Cooking is mostly a question of how hot, and for how long. Fire is the oldest way to ask it.", image: img("scene-embers"), alt: "Embers glowing" }, { styles: { base: { bg: "#4a0a1f", text: "#fbf3ef", headingSize: 9 } } }),
+    s("pageHeader", { heading: "It starts with a theory", body: "Cooking is mostly a question of how hot, and for how long. Fire is the oldest way to ask it.", image: img("scene-embers"), alt: "Embers glowing" }, { styles: { base: { bg: "#171715", text: "#f1e8d8", headingSize: 9 } } }),
     s("statement", { text: "The colour of a flame tells you how hot it is. Red is the coolest. Then orange, then yellow. Blue is the hottest, and it is the one people trust the least.", button: link("", "") }),
     s("process", { heading: "What heat does to food", image: img("scene-heat"), alt: "Tomatoes from raw to charred", steps: [
       { title: "Fat melts", reading: "60°C", text: "Cheese slumps, butter runs, meat starts to loosen." }, { title: "Water leaves", reading: "100°C", text: "Until the surface is dry, nothing can brown. This is the patient part." },
@@ -57,10 +57,10 @@ export const PAGES: SeedPage[] = [
     s("imageBand", { image: img("scene-heat"), alt: "Four tomatoes from raw to charred", heading: "The theory, in four tomatoes.", button: link("Taste it", "/menu") }),
   ] },
   { slug: "contact", title: "Contact", description: "Write to us, find our address and check our opening hours.", sections: [
-    s("pageHeader", { heading: "Talk to us", body: "Questions, large groups, allergies or something that went wrong. All of it reaches the same people." }), s("contact", { heading: "Send a message", body: "Include your order number if this is about an order." }, { styles: { base: { padTop: 24 } } }), s("visit", { heading: "Where and when" }, { styles: { base: { bg: "#9fb08c", text: "#4a0a1f" } } }),
+    s("pageHeader", { heading: "Talk to us", body: "Questions, large groups, allergies or something that went wrong. All of it reaches the same people." }), s("contact", { heading: "Send a message", body: "Include your order number if this is about an order." }, { styles: { base: { padTop: 24 } } }), s("visit", { heading: "Where and when" }, { styles: { base: { bg: "#f1e8d8", text: "#171715" } } }),
   ] },
   { slug: "reservations", title: "Reservations", description: "Pick a date, a time and a party size. We will confirm your table.", sections: [
-    s("pageHeader", { heading: "Book a table", body: "Choose a time that suits you. We will confirm it by email or phone." }, { styles: { base: { headingSize: 9 } } }), s("booking", {}, { styles: { base: { padTop: 0 } } }), s("visit", { heading: "Opening hours" }, { styles: { base: { bg: "#f0b9b8", text: "#4a0a1f" } } }),
+    s("pageHeader", { heading: "Book a table", body: "Choose a time that suits you. We will confirm it by email or phone." }, { styles: { base: { headingSize: 9 } } }), s("booking", {}, { styles: { base: { padTop: 0 } } }), s("visit", { heading: "Opening hours" }, { styles: { base: { bg: "#29231f", text: "#f1e8d8" } } }),
   ] },
   { slug: "reviews", title: "Reviews", description: "What guests think of Flame Theory, in their own words.", sections: [
     s("pageHeader", { heading: "From the tables", body: "Written by people with an account here. Reviews marked as a verified purchase come from someone whose order we completed." }), s("reviews", { heading: "Guest reviews", limit: 60 }, { styles: { base: { padTop: 24 } } }),

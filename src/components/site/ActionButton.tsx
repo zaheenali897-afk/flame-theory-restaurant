@@ -11,7 +11,7 @@ export function ActionButton({ action, confirm, children, className = "btn btn-s
     <>
       <button type="button" className={className} disabled={pending || disabled} onClick={() => (confirm ? ask.current?.showModal() : go())} {...rest}>{children}</button>
       {error && <span role="alert" className="field-error">{error}</span>}
-      {confirm && <dialog ref={ask} aria-label={confirm} className="m-auto w-[min(26rem,92vw)] rounded-[3px] bg-ivory p-7 text-left text-burgundy"><p className="text-2xl font-extrabold leading-tight">{confirm}</p><div className="mt-6 flex flex-wrap gap-3"><button type="button" className="btn btn-sm" onClick={go}>{children}</button><button type="button" className="btn btn-line btn-sm" onClick={() => ask.current?.close()}>Go back</button></div></dialog>}
+      {confirm && <dialog ref={ask} aria-label={confirm} className="m-auto w-[min(26rem,92vw)] rounded-[3px] bg-surface p-7 text-left text-ink"><p className="text-2xl font-extrabold leading-tight">{confirm}</p><div className="mt-6 flex flex-wrap gap-3"><button type="button" className="btn btn-sm" onClick={go}>{children}</button><button type="button" className="btn btn-line btn-sm" onClick={() => ask.current?.close()}>Go back</button></div></dialog>}
     </>
   );
 }

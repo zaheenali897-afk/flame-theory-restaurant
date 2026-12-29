@@ -1,28 +1,39 @@
 @import "tailwindcss";
+/* Screens that stand upright: phones and tablets held in portrait. */
+@custom-variant upright { @media (width < 48rem) or (max-aspect-ratio: 9/10) { @slot; } }
 @source not "../../.claude";
 
 @theme inline {
-  --color-burgundy: var(--burgundy);
-  --color-tomato: var(--tomato);
-  --color-blush: var(--blush);
-  --color-cobalt: var(--cobalt);
+  --color-obsidian: var(--obsidian);
+  --color-charcoal: var(--charcoal);
+  --color-burnt: var(--burnt);
+  --color-ember: var(--ember);
   --color-ivory: var(--ivory);
-  --color-sage: var(--sage);
+  --color-ground: var(--ground);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
   --font-display: var(--font-display);
   --font-reading: var(--font-reading);
   --ease-heat: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* Obsidian & Ember. Five brand colours; everything else is a role that points at one of them. */
 :root {
-  --burgundy: #4a0a1f; --tomato: #cd2b18; --blush: #f0b9b8; --cobalt: #1f3fd0; --ivory: #fbf3ef; --sage: #9fb08c;
+  --obsidian: #171715; --charcoal: #29231f; --burnt: #c65b32; --ember: #e8a06a; --ivory: #f1e8d8;
   --gutter: clamp(20px, 4.4vw, 72px);
   --header: 76px;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
-  --line: color-mix(in oklab, currentColor 22%, transparent);
+  --line: color-mix(in oklab, currentColor 20%, transparent);
+  --hover: color-mix(in oklab, currentColor 9%, transparent);
 }
+/* Roles. The site is dark by default; light sections and the admin switch the same roles over. */
+:root, .on-dark { --ground: var(--obsidian); --surface: var(--charcoal); --ink: var(--ivory); --focus: var(--ember); --error: var(--ember); color-scheme: dark; }
+.on-light, .admin { --ground: var(--ivory); --surface: color-mix(in oklab, var(--ivory) 45%, white); --ink: var(--obsidian); --focus: var(--burnt); --error: color-mix(in oklab, var(--burnt) 72%, var(--obsidian)); color-scheme: light; }
+.admin { background: var(--ground); color: var(--ink); }
+.admin .on-dark, .admin.on-dark { --ground: var(--obsidian); --surface: var(--charcoal); --ink: var(--ivory); --focus: var(--ember); --error: var(--ember); color-scheme: dark; }
 
 @layer base {
-  html { background: var(--ivory); color: var(--burgundy); -webkit-text-size-adjust: 100%; scrollbar-color: var(--burgundy) transparent; }
+  html { background: var(--obsidian); color: var(--ivory); -webkit-text-size-adjust: 100%; scrollbar-color: var(--burnt) transparent; }
   html.lenis { scroll-behavior: auto; }
   body { font-family: var(--font-display); font-size: 1rem; line-height: 1.5; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
   h1, h2, h3 { font-family: var(--font-display); font-weight: 800; font-stretch: 100%; line-height: 0.96; letter-spacing: -0.025em; text-wrap: balance; }
@@ -30,9 +41,9 @@
   a { color: inherit; }
   button, [role="button"], label[for], summary, select { cursor: pointer; }
   button:disabled { cursor: not-allowed; }
-  :focus-visible { outline: 3px solid var(--cobalt); outline-offset: 3px; }
-  .on-cobalt :focus-visible, .on-dark :focus-visible { outline-color: var(--blush); }
-  ::selection { background: var(--tomato); color: var(--ivory); }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+  ::selection { background: var(--ember); color: var(--obsidian); }
+  option { background: var(--surface); color: var(--ink); }
   img { display: block; max-width: 100%; }
   input, select, textarea { font: inherit; color: inherit; }
 }
@@ -42,40 +53,43 @@
   .reading { font-family: var(--font-reading); font-size: var(--s-b-size, 1.25rem); line-height: 1.5; max-width: 62ch; }
 
   /* CMS sections: every value is a variable the visual editor can set. */
-  .sec { position: relative; background: var(--s-bg, transparent); color: var(--s-text, var(--burgundy)); padding-block: var(--s-pt, 128px) var(--s-pb, 128px); text-align: var(--s-align, left); }
+  .sec { position: relative; background: var(--s-bg, transparent); color: var(--s-text, var(--ink)); padding-block: var(--s-pt, 128px) var(--s-pb, 128px); text-align: var(--s-align, left); }
   .sec .reading { margin-inline: var(--s-mx, 0); }
   .sec-title { font-family: var(--s-h-font, var(--font-display)); font-size: clamp(2.4rem, min(var(--s-h-size, 5.5rem), 11.5vw), 16rem); font-weight: var(--s-h-weight, 800); font-stretch: var(--s-h-width, 100%); }
   @media (max-width: 639px) { .sec { padding-block: min(var(--s-pt, 80px), 104px) min(var(--s-pb, 80px), 104px); } }
 
-  .btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.6em; min-height: 52px; padding: 0 1.6em; font-weight: 700; font-stretch: 104%; line-height: 1.1; text-decoration: none; background: linear-gradient(var(--btn-hot, var(--cobalt)), var(--btn-hot, var(--cobalt))) bottom / 100% 0% no-repeat var(--btn, var(--tomato)); color: var(--btn-ink, var(--ivory)); border-radius: 3px; transition: background-size 0.45s var(--ease), font-stretch 0.45s var(--ease), color 0.2s; }
+  /* Burnt orange carries ivory lettering only at large, bold sizes, where the pair is readable. */
+  .btn { --heat: var(--btn-hot, var(--ivory)); position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.6em; min-height: 54px; padding: 0 1.5em; font-size: 1.1875rem; font-weight: 700; font-stretch: 100%; line-height: 1.1; text-decoration: none; background: linear-gradient(var(--heat), var(--heat)) bottom / 100% 0% no-repeat var(--btn, var(--burnt)); color: var(--btn-ink, var(--ivory)); border-radius: 3px; transition: background-size 0.45s var(--ease), font-stretch 0.45s var(--ease), color 0.25s, box-shadow 0.25s; }
   .btn:not(:disabled):active { scale: 0.98; }
   .btn:disabled { opacity: 0.5; }
-  .btn-dark { --btn: var(--burgundy); --btn-hot: var(--tomato); }
-  .btn-light { --btn: var(--ivory); --btn-ink: var(--burgundy); --btn-hot: var(--blush); }
-  .btn-line { background-color: transparent; color: inherit; box-shadow: inset 0 0 0 2px currentColor; --btn: transparent; --btn-hot: color-mix(in oklab, currentColor 14%, transparent); }
-  .btn-sm { min-height: 44px; padding-inline: 1.1em; font-size: 0.94rem; }
-  @media (hover: hover) { .btn:not(:disabled):hover { background-size: 100% 100%; font-stretch: 112%; } }
+  .btn-light { --btn: var(--ivory); --btn-ink: var(--obsidian); --btn-hot: var(--ember); --btn-hot-ink: var(--obsidian); }
+  .btn-dark { --btn: var(--ink); --btn-ink: var(--ground); --btn-hot: var(--burnt); --btn-hot-ink: var(--ivory); }
+  .btn-line { --btn: transparent; --btn-ink: inherit; --btn-hot: var(--hover); --btn-hot-ink: inherit; color: inherit; box-shadow: inset 0 0 0 1.5px color-mix(in oklab, currentColor 55%, transparent); }
+  .btn-sm { min-height: 44px; padding-inline: 1em; font-size: 1.1875rem; }
+  .btn-sm.btn-line { font-size: 1rem; }
+  .on-light .btn:not(.btn-light, .btn-dark, .btn-line), .admin .btn:not(.btn-light, .btn-dark, .btn-line) { --btn-hot: var(--obsidian); --btn-hot-ink: var(--ivory); }
+  @media (hover: hover) { .btn:not(:disabled):hover { background-size: 100% 100%; font-stretch: 108%; color: var(--btn-hot-ink, var(--obsidian)); } .btn-line:not(:disabled):hover { box-shadow: inset 0 0 0 1.5px currentColor; } }
 
   .link { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.28em; text-decoration-color: color-mix(in oklab, currentColor 35%, transparent); transition: text-decoration-color 0.2s; }
   .link:hover { text-decoration-color: currentColor; }
 
   .field { display: grid; gap: 6px; text-align: left; }
   .field > span, .field > label { font-weight: 650; font-size: 0.95rem; }
-  .input { width: 100%; min-height: 52px; padding: 12px 14px; background: color-mix(in oklab, var(--ivory) 60%, white); color: var(--burgundy); border: 2px solid color-mix(in oklab, var(--burgundy) 28%, transparent); border-radius: 3px; font-size: 1rem; transition: border-color 0.15s; }
-  .input:hover { border-color: color-mix(in oklab, var(--burgundy) 55%, transparent); }
-  .input:focus { outline: none; border-color: var(--cobalt); box-shadow: 0 0 0 3px color-mix(in oklab, var(--cobalt) 25%, transparent); }
-  .input[aria-invalid="true"] { border-color: var(--tomato); }
-  .input::placeholder { color: color-mix(in oklab, var(--burgundy) 62%, transparent); }
+  .input { width: 100%; min-height: 52px; padding: 12px 14px; background-color: color-mix(in oklab, currentColor 5%, transparent); color: inherit; border: 1.5px solid color-mix(in oklab, currentColor 48%, transparent); border-radius: 3px; font-size: 1rem; transition: border-color 0.15s; }
+  .input:hover { border-color: color-mix(in oklab, currentColor 75%, transparent); }
+  .input:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 3px color-mix(in oklab, var(--focus) 28%, transparent); }
+  .input[aria-invalid="true"] { border-color: var(--error); }
+  .input::placeholder { color: color-mix(in oklab, currentColor 68%, transparent); }
   textarea.input { min-height: 120px; resize: vertical; }
-  .field-error { color: color-mix(in oklab, var(--tomato) 85%, black); font-size: 0.9rem; font-weight: 600; }
+  .field-error { color: var(--error); font-size: 0.9rem; font-weight: 600; }
 
-  .chip { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 3px; font-weight: 650; box-shadow: inset 0 0 0 2px var(--line); background: transparent; transition: background 0.2s, color 0.2s, box-shadow 0.2s; }
-  .chip:hover { box-shadow: inset 0 0 0 2px currentColor; }
-  .chip[aria-pressed="true"], .chip[aria-current="page"], .chip:has(input:checked) { background: var(--burgundy); color: var(--ivory); box-shadow: none; }
-  .chip:has(input:focus-visible) { outline: 3px solid var(--cobalt); outline-offset: 2px; }
+  .chip { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 3px; font-weight: 650; box-shadow: inset 0 0 0 1.5px color-mix(in oklab, currentColor 40%, transparent); background: transparent; transition: background 0.2s, color 0.2s, box-shadow 0.2s; }
+  .chip:hover { box-shadow: inset 0 0 0 1.5px currentColor; }
+  .chip[aria-pressed="true"], .chip[aria-current="page"], .chip:has(input:checked) { background: var(--ink); color: var(--ground); box-shadow: none; }
+  .chip:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
   .chip:has(input:disabled) { opacity: 0.4; text-decoration: line-through; cursor: not-allowed; }
 
-  .skip { position: fixed; z-index: 200; top: 8px; left: 8px; padding: 12px 18px; background: var(--ivory); color: var(--burgundy); font-weight: 700; translate: 0 -200%; }
+  .skip { position: fixed; z-index: 200; top: 8px; left: 8px; padding: 12px 18px; background: var(--ivory); color: var(--obsidian); font-weight: 700; translate: 0 -200%; }
   .skip:focus { translate: 0 0; }
 }
 
@@ -86,7 +100,7 @@
 .rise { animation: rise 0.9s 0.25s var(--ease) both; }
 
 dialog { max-width: none; max-height: none; color: inherit; }
-dialog::backdrop { background: color-mix(in oklab, var(--burgundy) 62%, transparent); animation: rise 0.3s both; }
+dialog::backdrop { background: color-mix(in oklab, black 66%, transparent); animation: rise 0.3s both; }
 @keyframes drawer { from { translate: 100% 0; } }
 .drawer[open] { animation: drawer 0.55s var(--ease); }
 
@@ -105,5 +119,15 @@ dialog::backdrop { background: color-mix(in oklab, var(--burgundy) 62%, transpar
 .table { width: 100%; border-collapse: collapse; text-align: left; }
 .table th { font-weight: 650; font-size: 0.86rem; padding: 8px 14px 8px 0; white-space: nowrap; }
 .table td { border-top: 1px solid var(--line); padding: 12px 14px 12px 0; vertical-align: middle; }
-.table tbody tr:hover { background: color-mix(in oklab, var(--blush) 22%, transparent); }
-.panel { background: color-mix(in oklab, var(--ivory) 35%, white); border: 1px solid var(--line); border-radius: 3px; padding: 20px; }
+.table tbody tr:hover { background: var(--hover); }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 3px; padding: 20px; }
+
+/* Air over a fire: letters lean by a fraction of a degree, each at its own pace. Transforms only, so the edges stay sharp. */
+@media (prefers-reduced-motion: no-preference) {
+  .shimmer { transform-origin: 50% 100%; animation: shimmer 3s ease-in-out infinite alternate; }
+}
+@keyframes shimmer {
+  0% { transform: skewX(-0.7deg) scaleY(1); }
+  45% { transform: skewX(0.35deg) scaleY(1.012); }
+  100% { transform: skewX(0.8deg) scaleY(0.996); }
+}

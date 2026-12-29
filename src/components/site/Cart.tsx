@@ -65,7 +65,7 @@ export function CartLines({ onNavigate }: { onNavigate?: () => void }) {
 function CartDrawer({ ref }: { ref: React.RefObject<HTMLDialogElement | null> }) {
   const { cart } = useCart(), close = () => ref.current?.close();
   return (
-    <dialog ref={ref} aria-label="Your order" onClick={(e) => e.target === e.currentTarget && close()} className="drawer m-0 ml-auto h-dvh w-full max-w-[30rem] bg-ivory text-burgundy">
+    <dialog ref={ref} aria-label="Your order" onClick={(e) => e.target === e.currentTarget && close()} className="drawer m-0 ml-auto h-dvh w-full max-w-[30rem] bg-surface text-ink">
       <div className="flex h-full flex-col">
         <header className="flex items-center justify-between px-6 py-5"><h2 className="text-3xl">Your order</h2><button type="button" onClick={close} className="btn btn-line btn-sm">Close</button></header>
         <div data-native-scroll className="flex-1 overflow-y-auto overscroll-contain px-6">{cart?.lines.length ? <CartLines onNavigate={close} /> : <div className="py-10"><p className="reading mb-6">Nothing here yet. Everything on the menu is cooked to order.</p><Link href="/menu" onClick={close} className="btn">See the menu</Link></div>}</div>

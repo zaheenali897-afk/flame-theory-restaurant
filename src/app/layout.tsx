@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: { siteName: brand.name, type: "website", images: [src("/media/scene-table-{w}.webp", 1600)] },
   };
 }
-export const viewport: Viewport = { themeColor: "#4a0a1f" };
+export const viewport: Viewport = { themeColor: "#171715" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { brand } = await getSettings();

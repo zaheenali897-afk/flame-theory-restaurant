@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 import { gsap, MOTION_OK, ScrollTrigger, useGSAP } from "@/lib/gsap";
-import type { Section } from "@/lib/cms/schema";
+import { groundClass, type Section } from "@/lib/cms/schema";
 import { Img } from "../site/Img";
 import { rows, str, Title } from "./bits";
 
@@ -21,7 +21,7 @@ export function Process({ s }: { s: Section }) {
 
   const ticks = 24 * n;
   return (
-    <section ref={root} data-section={s.id} className="on-dark relative bg-(--s-bg) text-(--s-text)">
+    <section ref={root} data-section={s.id} className={`${groundClass(s.styles.base?.bg ?? "#171715")} relative bg-(--s-bg) text-(--s-text)`}>
       {/* One tall track on wide screens; a plain stacked list for reduced motion. */}
       <div className="motion-safe:hidden wrap py-24"><Title s={s} /><ol className="mt-10 grid gap-10 md:grid-cols-2">{steps.map((p, i) => <li key={i}><p className="text-5xl font-extrabold">{p.reading}</p><h3 className="mt-2 text-2xl">{p.title}</h3><p className="reading mt-2">{p.text}</p></li>)}</ol></div>
       <div className="motion-reduce:hidden" style={{ height: `${n * 90 + 60}svh` }}>
@@ -30,9 +30,9 @@ export function Process({ s }: { s: Section }) {
             <div className="absolute inset-[19%] overflow-hidden rounded-full"><div data-core className="h-full w-full"><Img url={str(s, "image")} alt={str(s, "alt")} sizes="(min-width:1024px) 40vw, 60vw" data-f="image" className="h-full w-full object-cover" /></div></div>
             <svg viewBox="0 0 600 600" className="absolute inset-0 h-full w-full overflow-visible" aria-hidden>
               <g ref={ring}>
-                {Array.from({ length: ticks }, (_, i) => { const major = i % 24 === 0, on = i <= at * 24; return <line key={i} x1="300" x2="300" y1={major ? 26 : 44} y2={major ? 74 : 62} stroke={on ? "var(--tomato)" : "currentColor"} strokeOpacity={on ? 1 : 0.45} strokeWidth={major ? 7 : 2.5} transform={`rotate(${(i / ticks) * 360 + 90} 300 300)`} style={{ transition: "stroke .3s, stroke-opacity .3s" }} />; })}
+                {Array.from({ length: ticks }, (_, i) => { const major = i % 24 === 0, on = i <= at * 24; return <line key={i} x1="300" x2="300" y1={major ? 26 : 44} y2={major ? 74 : 62} stroke={on ? "var(--burnt)" : "currentColor"} strokeOpacity={on ? 1 : 0.45} strokeWidth={major ? 7 : 2.5} transform={`rotate(${(i / ticks) * 360 + 90} 300 300)`} style={{ transition: "stroke .3s, stroke-opacity .3s" }} />; })}
               </g>
-              <path d="M588 300l22-13v26z" fill="var(--blush)" className="hidden lg:block" />
+              <path d="M588 300l22-13v26z" fill="var(--ember)" className="hidden lg:block" />
             </svg>
           </div>
           <div className="wrap lg:mx-0 lg:w-auto lg:pr-(--gutter)">

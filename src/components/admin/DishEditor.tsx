@@ -16,7 +16,7 @@ function Money({ value, currency, onChange, label, hideLabel }: { value: number;
   const [text, setText] = useState(String(toMajor(value, currency)));
   return <label className="field"><span className={hideLabel ? "sr-only" : ""}>{label}</span><input className="input" inputMode="decimal" value={text} onChange={(e) => { setText(e.target.value); const n = Number(e.target.value.replace(",", ".")); if (e.target.value.trim() !== "" && Number.isFinite(n)) onChange(toMinor(n, currency)); }} /></label>;
 }
-const Check = ({ on, set, children }: { on: boolean; set: (b: boolean) => void; children: React.ReactNode }) => <label className="flex min-h-10 items-center gap-2.5 font-semibold"><input type="checkbox" className="h-5 w-5 accent-(--burgundy)" checked={on} onChange={(e) => set(e.target.checked)} />{children}</label>;
+const Check = ({ on, set, children }: { on: boolean; set: (b: boolean) => void; children: React.ReactNode }) => <label className="flex min-h-10 items-center gap-2.5 font-semibold"><input type="checkbox" className="h-5 w-5 accent-(--burnt)" checked={on} onChange={(e) => set(e.target.checked)} />{children}</label>;
 
 export function DishEditor({ initial, categories, currency }: { initial: ProductInput; categories: { id: string; name: string }[]; currency: string }) {
   const [d, setD] = useState(initial), [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null), [saved, setSaved] = useState(JSON.stringify(initial)), [busy, start] = useTransition(), router = useRouter();

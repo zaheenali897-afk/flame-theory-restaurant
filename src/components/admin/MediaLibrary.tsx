@@ -32,13 +32,13 @@ export function MediaLibrary({ onPick }: { onPick?: (m: MediaItem) => void }) {
     if (last && onPick && good === 1 && !bad.length) onPick(last);
   };
   return (
-    <div onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={(e) => { e.preventDefault(); setDrag(false); void upload(e.dataTransfer.files); }} className={drag ? "outline-3 outline-offset-4 outline-cobalt" : ""}>
+    <div onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={(e) => { e.preventDefault(); setDrag(false); void upload(e.dataTransfer.files); }} className={drag ? "outline-3 outline-offset-4 outline-(--focus)" : ""}>
       <div className="mb-4 flex flex-wrap gap-2"><input type="search" className="input max-w-72" aria-label="Search images" placeholder="Search images" value={q} onChange={(e) => setQ(e.target.value)} />
         <select className="input !w-52" aria-label="Folder" value={folder} onChange={(e) => setFolder(e.target.value)}><option value="">All folders</option>{data?.folders.map((f) => <option key={f.name} value={f.name}>{f.name} ({f.count})</option>)}</select>
-        <label className="btn btn-sm has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-cobalt">{busy ? "Uploading" : "Upload images"}<input ref={file} type="file" multiple disabled={busy} accept="image/jpeg,image/png,image/webp,image/avif" className="sr-only" onChange={(e) => void upload(e.target.files)} /></label></div>
+        <label className="btn btn-sm has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-(--focus)">{busy ? "Uploading" : "Upload images"}<input ref={file} type="file" multiple disabled={busy} accept="image/jpeg,image/png,image/webp,image/avif" className="sr-only" onChange={(e) => void upload(e.target.files)} /></label></div>
       <p role="status" className="mb-3 font-semibold empty:hidden">{note}</p>
       <div className={open && !onPick ? "grid items-start gap-6 lg:grid-cols-[1fr_20rem]" : ""}>
-        {data && !data.items.length ? <p className="panel">No images match. Drop files here to upload them.</p> : <ul className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-3">{data?.items.map((m) => <li key={m.id}><button type="button" onClick={() => (onPick ? onPick(m) : setOpen(m))} aria-pressed={open?.id === m.id} className="block w-full text-left aria-pressed:outline-3 aria-pressed:outline-cobalt"><img src={src(m.url, 480)} alt={m.alt} loading="lazy" className="aspect-square w-full rounded-[3px] bg-blush object-cover" /><span className="mt-1 block truncate text-sm font-semibold">{m.name}</span></button></li>)}</ul>}
+        {data && !data.items.length ? <p className="panel">No images match. Drop files here to upload them.</p> : <ul className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-3">{data?.items.map((m) => <li key={m.id}><button type="button" onClick={() => (onPick ? onPick(m) : setOpen(m))} aria-pressed={open?.id === m.id} className="block w-full text-left aria-pressed:outline-3 aria-pressed:outline-(--focus)"><img src={src(m.url, 480)} alt={m.alt} loading="lazy" className="aspect-square w-full rounded-[3px] bg-(--hover) object-cover" /><span className="mt-1 block truncate text-sm font-semibold">{m.name}</span></button></li>)}</ul>}
         {open && !onPick && <Details key={open.id} m={open} folders={data?.folders.map((f) => f.name) ?? []} onChange={() => { setOpen(null); void load(); }} />}
       </div>
       {more && <button type="button" className="btn btn-line btn-sm mt-5" onClick={() => void load(data?.items.length)}>Show more</button>}
@@ -65,8 +65,8 @@ export function ImagePicker({ value, onChange, label = "Image", onItem }: { valu
   const ref = useRef<HTMLDialogElement>(null), [open, setOpen] = useState(false);
   return (
     <div className="grid gap-2"><span className="text-[0.95rem] font-semibold">{label}</span>
-      {value && <img src={src(value, 480)} alt="" className="h-32 w-full rounded-[3px] bg-blush object-contain" />}
+      {value && <img src={src(value, 480)} alt="" className="h-32 w-full rounded-[3px] bg-(--hover) object-contain" />}
       <div className="flex gap-2"><button type="button" className="btn btn-dark btn-sm" onClick={() => { setOpen(true); ref.current?.showModal(); }}>{value ? "Change" : "Choose image"}</button>{value && <button type="button" className="btn btn-line btn-sm" onClick={() => onChange("")}>Remove</button>}</div>
-      <dialog ref={ref} aria-label="Choose an image" onClose={() => setOpen(false)} className="admin m-auto h-[88dvh] w-[min(62rem,94vw)] overflow-y-auto rounded-[3px] bg-ivory p-6 text-burgundy"><div className="mb-4 flex justify-between"><h2>Choose an image</h2><button type="button" className="btn btn-line btn-sm" onClick={() => ref.current?.close()}>Close</button></div>{open && <MediaLibrary onPick={(m) => { onChange(m.url); onItem?.(m); ref.current?.close(); }} />}</dialog></div>
+      <dialog ref={ref} aria-label="Choose an image" onClose={() => setOpen(false)} className="admin m-auto h-[88dvh] w-[min(62rem,94vw)] overflow-y-auto rounded-[3px] bg-ground p-6 text-ink"><div className="mb-4 flex justify-between"><h2>Choose an image</h2><button type="button" className="btn btn-line btn-sm" onClick={() => ref.current?.close()}>Close</button></div>{open && <MediaLibrary onPick={(m) => { onChange(m.url); onItem?.(m); ref.current?.close(); }} />}</dialog></div>
   );
 }

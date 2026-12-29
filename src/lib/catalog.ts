@@ -25,7 +25,7 @@ export const getSiteData = unstable_cache(
       reviewStats: { average: stats._avg.rating ?? 0, count: stats._count },
     };
   },
-  ["site-data"],
+  ["site-data", "ember"],
   { tags: ["settings", "catalog", "reviews"], revalidate: 300 },
 );
 export type SiteData = Awaited<ReturnType<typeof getSiteData>>;
@@ -41,7 +41,7 @@ export const getProduct = (slug: string) =>
       });
       return p && { ...p, createdAt: p.createdAt.toISOString(), updatedAt: p.updatedAt.toISOString(), category: { slug: p.category.slug, name: p.category.name, color: p.category.color }, reviews: p.reviews.map((r) => ({ ...r, createdAt: r.createdAt.toISOString(), product: null })) };
     },
-    ["product", slug],
+    ["product", "ember", slug],
     { tags: ["catalog", "reviews"], revalidate: 300 },
   )();
 export type ProductDetail = NonNullable<Awaited<ReturnType<typeof getProduct>>>;

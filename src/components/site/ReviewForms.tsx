@@ -7,7 +7,7 @@ import { Stars } from "../cms/widgets";
 
 function Rating({ value }: { value?: number }) {
   const [n, setN] = useState(value ?? 0);
-  return <fieldset><legend className="mb-2 font-semibold">Rating</legend><div className="flex gap-1">{[1, 2, 3, 4, 5].map((i) => <label key={i} className="grid h-12 w-12 cursor-pointer place-items-center text-4xl leading-none has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-cobalt"><input type="radio" name="rating" value={i} checked={n === i} onChange={() => setN(i)} required className="sr-only" /><span aria-hidden className={i <= n ? "text-tomato" : "opacity-30"}>★</span><span className="sr-only">{i} {i === 1 ? "star" : "stars"}</span></label>)}</div></fieldset>;
+  return <fieldset><legend className="mb-2 font-semibold">Rating</legend><div className="flex gap-1">{[1, 2, 3, 4, 5].map((i) => <label key={i} className="grid h-12 w-12 cursor-pointer place-items-center text-4xl leading-none has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-(--focus)"><input type="radio" name="rating" value={i} checked={n === i} onChange={() => setN(i)} required className="sr-only" /><span aria-hidden className={i <= n ? "text-ember" : "opacity-30"}>★</span><span className="sr-only">{i} {i === 1 ? "star" : "stars"}</span></label>)}</div></fieldset>;
 }
 export function NewReview({ dishes, dish }: { dishes: { id: string; name: string }[]; dish: string }) {
   return (

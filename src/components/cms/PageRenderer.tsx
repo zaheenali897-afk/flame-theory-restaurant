@@ -1,7 +1,7 @@
 "use client";
 import { memo, useRef } from "react";
 import type { SiteData } from "@/lib/catalog";
-import { sectionCss, type Section } from "@/lib/cms/schema";
+import { groundClass, sectionCss, type Section } from "@/lib/cms/schema";
 import { Img } from "../site/Img";
 import { MenuBrowser } from "../shop/MenuBrowser";
 import { BookingForm } from "../site/BookingForm";
@@ -41,7 +41,7 @@ function Inner({ s, data, first }: { s: Section; data: SiteData; first: boolean 
 const SectionView = memo(function SectionView({ s, data, first }: { s: Section; data: SiteData; first: boolean }) {
   const ref = useRef<HTMLElement>(null);
   useSectionMotion(ref, s.motion);
-  return <section ref={ref} data-section={s.id} className="sec"><FirstSection value={first}><Inner s={s} data={data} first={first} /></FirstSection></section>;
+  return <section ref={ref} data-section={s.id} className={`sec ${groundClass(s.styles.base?.bg)}`}><FirstSection value={first}><Inner s={s} data={data} first={first} /></FirstSection></section>;
 });
 
 export function PageRenderer({ sections, data }: { sections: Section[]; data: SiteData }) {

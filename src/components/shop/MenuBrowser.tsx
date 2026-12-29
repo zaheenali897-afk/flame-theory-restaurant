@@ -14,12 +14,12 @@ export function ProductTile({ p, currency, wide }: { p: ProductCard; currency: s
       <div className={`relative overflow-hidden ${wide ? "aspect-[4/5] sm:aspect-auto sm:w-1/2" : "aspect-[4/5]"}`} style={{ background: p.category.color }}>
         <Img url={p.images[0]?.url ?? ""} alt={p.images[0]?.alt ?? ""} sizes="(min-width:1024px) 25vw, (min-width:640px) 50vw, 92vw" className={`h-full w-full object-cover transition-transform duration-[1.1s] ease-(--ease-heat) group-hover:scale-105 ${p.soldOut ? "grayscale-[.7]" : ""}`} />{p.soldOut && <SoldOut />}
       </div>
-      <div className={`flex flex-1 flex-col ${wide ? "pt-4 sm:justify-end sm:bg-burgundy sm:p-7 sm:text-ivory" : "pt-4"}`}>
+      <div className={`flex flex-1 flex-col ${wide ? "pt-4 sm:justify-end sm:bg-charcoal sm:p-7 sm:text-ivory" : "pt-4"}`}>
         <h3 className={`tracking-tight ${wide ? "text-3xl lg:text-4xl" : "text-[1.45rem]"}`}><Link href={`/dish/${p.slug}`} className="no-underline after:absolute after:inset-0">{p.name}</Link></h3>
         <p className="mt-1.5 font-reading text-[1.08rem] leading-snug">{p.tagline}</p>
         {p.dietary.length > 0 && <p className="mt-2 text-[0.92rem] font-semibold">{p.dietary.join(", ")}</p>}
         <div className="mt-auto flex items-end justify-between gap-3 pt-4"><span className="text-xl font-extrabold tabular-nums">{formatMoney(p.price, currency)}</span>
-          {!p.soldOut && !p.needsChoice && <button type="button" disabled={busy} onClick={() => add({ productId: p.id, choiceIds: [], quantity: 1 })} className={`btn btn-sm relative z-10 ${wide ? "btn-dark sm:[--btn:var(--tomato)]" : "btn-dark"}`} aria-label={`Add ${p.name} to order`}>Add</button>}</div>
+          {!p.soldOut && !p.needsChoice && <button type="button" disabled={busy} onClick={() => add({ productId: p.id, choiceIds: [], quantity: 1 })} className={`btn btn-sm relative z-10 ${wide ? "btn-dark sm:[--btn:var(--burnt)]" : "btn-dark"}`} aria-label={`Add ${p.name} to order`}>Add</button>}</div>
       </div>
     </article>
   );

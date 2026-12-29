@@ -14,20 +14,17 @@ def heat():  # one tomato, four temperatures
 def embers():
     R = random.Random(2)
     for i in range(150):
-        s = R.uniform(.35, .8); at(blob('e', (s, s*R.uniform(.6, 1), s*R.uniform(.5, .8)), M('ember' if R.random() < .72 else 'ash'), .22, 1.5, .55, 40, i), (R.uniform(-8, 8), R.uniform(-4, 6), R.uniform(-.2, .7)), [R.uniform(0, 360) for _ in range(3)])
+        s = R.uniform(.35, .8); at(blob('e', (s, s*R.uniform(.6, 1), s*R.uniform(.5, .8)), M('ember' if R.random() < .62 else 'ash'), .22, 1.5, .55, 40, i), (R.uniform(-8, 8), R.uniform(-4, 6), R.uniform(-.2, .7)), [R.uniform(0, 360) for _ in range(3)])
 def table():
     group(lambda: flatbread('tomato'), (-3.1, .9, 0), 20, .95); group(lambda: chunk_skewers('chicken'), (1.35, 1.5, 0), 18, .82); group(lambda: burger(), (.1, -1.35, 0), 0, .78)
     group(tomatoes, (-1.0, 3.2, 0), 0, .7); group(corn, (4.7, -.55, 0), -22, .82); group(fries, (-2.7, -2.0, 0), 0, .6); group(lambda: drink('blue'), (2.45, -1.75, 0), 40, .72)
     group(lambda: drink('lemonade'), (-5.3, -1.2, 0), 10, .72); group(cheesecake, (4.6, 2.7, 0), 20, .62); group(lambda: flatbread('onion'), (-5.4, 3.3, 0), 60, .8)
 def layers():  # exploded burger
-    z = 0; bun_bot(0); lettuce(.75, 1.22, 1); patty(1.15, 1.12, .3, seed=1); cheese(1.98, rot=25, drop=.7)
-    for x, y in ((-.48, -.35), (.5, -.3), (.02, .52)): tomato_slice((x, y, 2.35), .55, (4, 6, rnd.uniform(0, 90)))
-    for x, y, r in ((-.5, -.3, .5), (.45, -.35, .55), (.1, .4, .6)): onion_ring((x, y, 2.86), r, (6, -5, 0))
-    lettuce(3.28, 1.12, 5, .8); bun_top(3.55)
-S = {'heat': (heat, BLUSH, dict(cam=(0, -12, 2.4), look=(0, 0, .9), lens=42), (1920, 960)),
-     'embers': (embers, '#1c0408', dict(cam=(0, -7, 4.2), look=(0, .6, .2), lens=48, keyp=14, fill=.05, dof=.9), (1920, 1200)),
-     'table': (table, BLUSH, dict(cam=(0, -4.6, 13), look=(0, .55, 0), lens=44, keyp=1300, key=(-7, -2, 9)), (1920, 1200)),
-     'layers': (layers, TOMATO, dict(cam=(0, -13, 3.2), look=(0, 0, 2.15), lens=76), (1200, 1500))}
+    root, G = H.build(); H.pose(H.IDLE+H.OPEN+4, root, G, bpy.data.objects.new('x', bpy.data.cameras.new('x')))
+S = {'heat': (heat, OBSIDIAN, dict(cam=(0, -12, 2.6), look=(0, 0, .75), lens=42, keyp=640, size=4), (1920, 960)),
+     'embers': (embers, OBSIDIAN, dict(cam=(0, -7, 4.2), look=(0, .6, .2), lens=48, keyp=30, fill=.02, dof=.25, fire=.4), (1920, 1200)),
+     'table': (table, OBSIDIAN, dict(cam=(0, -7.5, 11.5), look=(0, .55, 0), lens=44, keyp=950, key=(-7, 5, 8), size=4, fire=1.1), (1920, 1200)),
+     'layers': (layers, OBSIDIAN, dict(cam=(0, -13, 3.2), look=(0, 0, 2.15), lens=76), (1200, 1500))}
 if __name__ == '__main__':
     for n in sys.argv[1:]:
         fn, bg, c, res = S[n]; rnd.seed(8); fresh(); fn(); studio(bg, res=tuple(int(r*Q) for r in res), **c); shoot(f'{OUT}/scene-{n}.png', 44 if Q > .6 else 28)

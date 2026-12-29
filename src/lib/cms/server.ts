@@ -16,7 +16,7 @@ export const getPublishedPage = (slug: string) =>
       if (!page?.publishedRevision) return null;
       return { title: page.title, description: page.description, sections: parseSections(page.publishedRevision.sections).filter((s) => s.visible) };
     },
-    ["page", slug],
+    ["page", "ember", slug],
     { tags: [`page:${slug}`], revalidate: 300 },
   )();
 

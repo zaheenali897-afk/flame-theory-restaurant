@@ -33,7 +33,7 @@ export function Preview({ initial, data }: { initial: Section[]; data: SiteData 
   useEffect(() => { const now = sections.map((s) => s.id + s.visible).join(); if (now !== order.current) { order.current = now; ScrollTrigger.refresh(); } }, [sections]);
   return (
     <>
-      {framed && <style>{`[data-section]{cursor:pointer}[data-section]:hover{outline:2px dashed var(--cobalt);outline-offset:-2px}[data-f]:hover{outline:2px solid var(--cobalt);outline-offset:3px}${selected ? `[data-section="${selected.replace(/[^\w-]/g, "")}"]{outline:3px solid var(--cobalt)!important;outline-offset:-3px}` : ""}`}</style>}
+      {framed && <style>{`[data-section]{cursor:pointer}[data-section]:hover{outline:2px dashed var(--burnt);outline-offset:-2px}[data-f]:hover{outline:2px solid var(--burnt);outline-offset:3px}${selected ? `[data-section="${selected.replace(/[^\w-]/g, "")}"]{outline:3px solid var(--burnt)!important;outline-offset:-3px}` : ""}`}</style>}
       <PageRenderer sections={sections.filter((s) => s.visible)} data={data} />
     </>
   );

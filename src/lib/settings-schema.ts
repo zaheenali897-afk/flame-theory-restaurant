@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-const color = z.string().regex(/^#[0-9a-fA-F]{6}$/, "Use a colour like #4a0a1f.");
+const color = z.string().regex(/^#[0-9a-fA-F]{6}$/, "Use a colour like #c65b32.");
 const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Use a time like 17:30.");
 const link = z.union([z.literal(""), z.url({ protocol: /^https$/, error: "Use a full https:// link." })]);
 const text = (max = 200) => z.string().trim().max(max);
@@ -14,7 +14,7 @@ export const settingsSchema = z.object({
     name: text(60).min(1, "Enter the restaurant name."),
     tagline: text(160),
     logo: text(500),
-    theme: z.object({ burgundy: color, tomato: color, blush: color, cobalt: color, ivory: color, sage: color }),
+    theme: z.object({ obsidian: color, charcoal: color, burnt: color, ember: color, ivory: color }),
   }),
   contact: z.object({ email: z.union([z.literal(""), z.email("Enter a valid email.")]), phone: text(40), address: text(200), city: text(80), mapUrl: link, instagram: link, facebook: link, tiktok: link, x: link }),
   hours: z.object({
@@ -42,7 +42,7 @@ export type SettingsKey = keyof Settings;
 
 const weekday: Day = { closed: false, open: "12:00", close: "23:00" };
 export const DEFAULT_SETTINGS: Settings = {
-  brand: { name: "Flame Theory", tagline: "Fire is an ingredient. We measure it.", logo: "", theme: { burgundy: "#4a0a1f", tomato: "#cd2b18", blush: "#f0b9b8", cobalt: "#1f3fd0", ivory: "#fbf3ef", sage: "#9fb08c" } },
+  brand: { name: "Flame Theory", tagline: "Fire is an ingredient. We measure it.", logo: "", theme: { obsidian: "#171715", charcoal: "#29231f", burnt: "#c65b32", ember: "#e8a06a", ivory: "#f1e8d8" } },
   contact: { email: "", phone: "", address: "", city: "", mapUrl: "", instagram: "", facebook: "", tiktok: "", x: "" },
   hours: { timezone: "UTC", days: [weekday, { ...weekday, closed: true }, weekday, weekday, weekday, { ...weekday, close: "23:59" }, { ...weekday, close: "23:59" }], closedDates: [] },
   ordering: { acceptingOrders: true, delivery: true, pickup: true, currency: "USD", deliveryFee: 399, freeDeliveryOver: 5000, minimumOrder: 1000, deliveryArea: "", deliveryEstimate: "35 to 50 minutes", pickupEstimate: "20 minutes", taxPercent: 0, taxIncluded: true, taxLabel: "Tax", cashOnDelivery: true, payAtCounter: true },

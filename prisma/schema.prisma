@@ -128,7 +128,7 @@ model Category {
   name        String
   description String    @default("")
   image       String    @default("")
-  color       String    @default("#f0b9b8")
+  color       String    @default("#29231f")
   position    Int       @default(0)
   visible     Boolean   @default(true)
   createdAt   DateTime  @default(now())

@@ -7,15 +7,16 @@ def lin(h):
     h = h.lstrip('#'); c = [int(h[i:i+2], 16)/255 for i in (0, 2, 4)]
     return tuple(x/12.92 if x <= .04045 else ((x+.055)/1.055)**2.4 for x in c) + (1,)
 
-BURGUNDY, TOMATO, BLUSH, COBALT, IVORY, SAGE = '#4a0a1f', '#d62f1c', '#f0b9b8', '#1f3fd0', '#fbf3ef', '#9fb08c'
+OBSIDIAN, CHARCOAL, IVORY = '#171715', '#29231f', '#d8ccb8'
+PH = __import__('os').environ.get('PH', 'ph')  # Poly Haven downloads (CC0)
 
 def reset():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     s = bpy.context.scene
     s.render.engine = 'CYCLES'; s.cycles.device = 'CPU'
-    s.cycles.samples = 110; s.cycles.use_denoising = True; s.cycles.adaptive_threshold = .03
+    s.cycles.samples = 64; s.cycles.use_denoising = True; s.cycles.adaptive_threshold = .03
     s.cycles.max_bounces = 10; s.cycles.transparent_max_bounces = 12; s.cycles.transmission_bounces = 10
-    s.view_settings.view_transform = 'Standard'; s.view_settings.look = 'None'
+    s.view_settings.view_transform = 'AgX'; s.view_settings.look = 'AgX - Medium High Contrast'; s.view_settings.exposure = 1.0; s.cycles.sample_clamp_indirect = 4
     s.render.threads_mode = 'FIXED'; s.render.threads = int(__import__('os').environ.get('T', 16))
     w = bpy.data.worlds.new('w'); s.world = w; w.use_nodes = True
     return s
@@ -157,40 +158,40 @@ def M(k):
     D = dict(
         bun=dict(a='#a8541c', b='#7d3410', scale=2.2, rough=.34, bump=.08, bscale=30, sss=.12, coat=.35, topbot=('#ecc48e', .02, .3)),
         crumb=dict(a='#eccb98', b='#c98d4c', scale=5, rough=.8, bump=.6, bscale=26, sss=.2, char=.32, chcol='#6b2f12'),
-        seed=dict(a='#f3e0bb', rough=.35, bump=0, sss=.2),
+        seed=dict(a='#ecd2a0', b='#cf9f5c', scale=6, rough=.42, bump=.08, bscale=30, sss=.2),
         patty=dict(a='#4a2214', b='#2a110b', scale=7, rough=.42, bump=.9, bscale=16, coat=.35, char=.5, chscale=5, bdist=.05),
         cheddar=dict(a='#f2951b', b='#ee8a12', scale=1, rough=.26, bump=.03, sss=.35, sssr=(.6, .25, .05), coat=.35),
         bluecheese=dict(a='#f2efe6', b='#5b74ad', scale=5, rough=.4, bump=.4, sss=.3, coat=.15),
         lettuce=dict(a='#6d9a2a', b='#a9c950', scale=2.4, rough=.38, bump=.35, bscale=12, sss=.25, sssr=(.2, .5, .08), coat=.2),
-        herb=dict(a='#2f6b22', b='#4f8a30', scale=3, rough=.4, bump=.2, sss=.15, sssr=(.1, .4, .05)),
+        herb=dict(a='#2a5a1c', b='#3f7426', scale=4, rough=.46, bump=.5, bscale=22, sss=.15, sssr=(.1, .4, .05)),
         tomato=dict(a='#c41a0c', b='#a50f08', scale=1.4, rough=.14, bump=.02, sss=.3, sssr=(.6, .1, .04), coat=.8),
         tomato_burnt=dict(a='#bb1c0d', b='#8a0e08', scale=2, rough=.22, bump=.2, bscale=7, sss=.25, sssr=(.6, .1, .04), coat=.7, char=.55, chscale=2.6),
         pickle=dict(a='#7f8f2b', b='#59701c', scale=5, rough=.25, bump=.1, sss=.3, coat=.5),
-        redonion=dict(a='#a3336a', b='#e6b4cf', scale=2.4, rough=.25, bump=.05, sss=.4, coat=.4),
-        onion_burnt=dict(a='#c98a52', b='#8b3f5a', scale=2.4, rough=.3, bump=.1, sss=.3, coat=.5, char=.55, chscale=3),
+        redonion=dict(a='#7d2250', b='#cf9ab4', scale=5, rough=.25, bump=.08, sss=.4, coat=.4),
+        onion_burnt=dict(a='#a8652e', b='#6a2c30', scale=4, rough=.3, bump=.1, sss=.3, coat=.5, char=.55, chscale=3),
         kofta=dict(a='#6e3018', b='#48190d', scale=5, rough=.38, bump=.8, bscale=13, coat=.4, char=.55, chscale=3.4, bdist=.05),
-        chicken=dict(a='#c65a1e', b='#9c3410', scale=3, rough=.34, bump=.45, bscale=9, sss=.2, coat=.45, char=.55, chscale=3),
+        chicken=dict(a='#b0561f', b='#6f260b', scale=4.5, rough=.44, bump=.9, bscale=13, sss=.12, coat=.3, char=.72, chscale=3.6, bdist=.05),
         pepper=dict(a='#2f7a2a', b='#4d9433', scale=2, rough=.2, bump=.05, sss=.2, coat=.6, char=.45),
-        halloumi=dict(a='#f1e3c2', b='#e2b877', scale=2.5, rough=.35, bump=.15, sss=.3, coat=.25, marks=.75, mfreq=1.7, char=.2, chcol='#9c5a22'),
+        halloumi=dict(a='#e4cfa0', b='#c48a44', scale=3, rough=.42, bump=.35, bscale=14, sss=.25, coat=.2, marks=.7, mfreq=1.7, char=.2, chcol='#9c5a22'),
         wood=dict(a='#c79b63', b='#a87842', scale=6, rough=.6, bump=.2),
-        dough=dict(a='#e8c58d', b='#cf9450', scale=3, rough=.62, bump=.35, bscale=12, sss=.2, char=.42, chscale=4, chcol='#3a1a0c'),
+        dough=dict(a='#dcae6c', b='#a9652a', scale=3.4, rough=.66, bump=.55, bscale=14, sss=.12, char=.62, chscale=3.4, chcol='#2a130a', bdist=.04),
         sauce=dict(a='#b52a10', b='#8c1a0a', scale=5, rough=.22, bump=.35, bscale=10, sss=.2, coat=.55),
         mozz=dict(a='#fbf4e4', b='#f0dcb4', scale=3, rough=.25, bump=.08, sss=.5, coat=.45, char=.18, chcol='#a4622a'),
         cream=dict(a='#fdf8ec', rough=.32, bump=.05, bscale=5, sss=.5, coat=.2),
-        kernel=dict(a='#f3ba2c', b='#e79a16', scale=1.6, rough=.2, bump=0, sss=.4, sssr=(.6, .3, .05), coat=.6),
-        kernel_b=dict(a='#7a3a10', b='#25100a', scale=2, rough=.35, bump=.1, coat=.5),
+        kernel=dict(a='#e0a326', b='#c67c12', scale=1.6, rough=.2, bump=0, sss=.4, sssr=(.6, .3, .05), coat=.6),
+        kernel_b=dict(a='#4a2009', b='#160a06', scale=2, rough=.35, bump=.1, coat=.5),
         husk=dict(a='#b9bd6a', b='#8c9a45', scale=3, rough=.55, bump=.4, bscale=30, sss=.2),
         fry=dict(a='#e3a13c', b='#c9771f', scale=2.4, rough=.42, bump=.3, bscale=20, sss=.25, coat=.15, char=.2, chcol='#7a3a12'),
-        cake=dict(a='#f6e3b4', b='#efd091', scale=3, rough=.5, bump=.35, bscale=24, sss=.4),
+        cake=dict(a='#efd096', b='#dfae66', scale=3, rough=.6, bump=.5, bscale=30, sss=.3),
         burnt=dict(a='#7a3714', b='#2e1008', scale=2.4, rough=.42, bump=.25, bscale=8, coat=.2),
         meringue=dict(a='#fffaf0', b='#fdf3e2', scale=2, rough=.42, bump=.04, sss=.4),
         mushroom=dict(a='#6b4327', b='#3c2113', scale=3, rough=.32, bump=.3, bscale=14, coat=.5, char=.35, sss=.1),
-        lemon=dict(a='#f4cf1c', b='#edbd10', scale=2, rough=.3, bump=.35, bscale=26, sss=.3, coat=.4),
+        lemon=dict(a='#d9a81e', b='#c08a14', scale=2, rough=.4, bump=.5, bscale=30, sss=.2, coat=.2),
         salt=dict(a='#ffffff', rough=.15, bump=0, sss=.3, trans=.3),
         ash=dict(a='#1a1514', b='#3a3230', scale=3, rough=.85, bump=.8, bscale=8),
-        plate=dict(a=IVORY, rough=.22, bump=.02, bscale=3, coat=.6),
-        plate_dark=dict(a=BURGUNDY, rough=.25, bump=.02, bscale=3, coat=.6),
-        plate_blue=dict(a=COBALT, rough=.25, bump=.02, bscale=3, coat=.6),
+        plate=dict(a=IVORY, b='#c3b59e', scale=9, rough=.38, bump=.12, bscale=22, coat=.25),
+        plate_dark=dict(a='#25211e', b='#171513', scale=7, rough=.42, bump=.2, bscale=20, coat=.2),
+        plate_blue=dict(a='#3a312b', b='#262019', scale=7, rough=.45, bump=.2, bscale=20, coat=.15),
         paper=dict(a=IVORY, rough=.8, bump=.1, bscale=4),
         steel=None, glass=None, ice=None, ember=None)
     if k == 'glass' or k == 'ice':
@@ -200,9 +201,9 @@ def M(k):
     elif k == 'ember':
         m = bpy.data.materials.new(k); m.use_nodes = True; N = m.node_tree.nodes; L = m.node_tree.links; P = N['Principled BSDF']; tc = N.new('ShaderNodeTexCoord')
         P.inputs['Base Color'].default_value = lin('#141010'); P.inputs['Roughness'].default_value = .9
-        n = N.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = 1.7; n.inputs['Detail'].default_value = 9; L.new(tc.outputs['Object'], n.inputs[0])
-        r = N.new('ShaderNodeValToRGB'); e = r.color_ramp.elements; e[0].position = .5; e[0].color = (0, 0, 0, 1); e[1].position = .78; e[1].color = lin('#ff5a4a'); x = e.new(.6); x.color = lin('#7a0a10'); x = e.new(.69); x.color = lin('#e0220f')
-        L.new(n.outputs['Fac'], r.inputs[0]); L.new(r.outputs[0], P.inputs['Emission Color']); P.inputs['Emission Strength'].default_value = 5
+        n = N.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = 2.6; n.inputs['Detail'].default_value = 12; n.inputs['Roughness'].default_value = .68; L.new(tc.outputs['Object'], n.inputs[0])
+        r = N.new('ShaderNodeValToRGB'); e = r.color_ramp.elements; e[0].position = .46; e[0].color = (0, 0, 0, 1); e[1].position = .78; e[1].color = lin('#ffb45e'); x = e.new(.6); x.color = lin('#4a1003'); x = e.new(.69); x.color = lin('#d8500f')
+        L.new(n.outputs['Fac'], r.inputs[0]); L.new(r.outputs[0], P.inputs['Emission Color']); P.inputs['Emission Strength'].default_value = 1.7
         b = N.new('ShaderNodeBump'); b.inputs['Strength'].default_value = 1; b.inputs['Distance'].default_value = .1; L.new(n.outputs['Fac'], b.inputs['Height']); L.new(b.outputs[0], P.inputs['Normal'])
     else: m = food(k, **D[k])
     _M[k] = m; return m
@@ -313,18 +314,19 @@ def smudge_salt(n, r, z, seed=1):
         a = rnd.uniform(0, 6.28); q = r*math.sqrt(rnd.random()); s = rnd.uniform(.008, .02); at(blob('salt', (s, s, s*.6), M('salt'), 0, boxy=.8, seg=8), (q*math.cos(a), q*math.sin(a), ground(q*math.cos(a), q*math.sin(a))+.005), (rnd.uniform(0, 90),)*3)
 
 # ---------- studio ----------
-def studio(bg, cam=(0, -7.2, 2.6), look=(0, 0, .75), lens=70, res=(1200, 1500), key=(-3.4, -2.2, 5.2), keyp=430, size=.9, wall=None, fill=.42, dof=None):
-    s = bpy.context.scene; _s = 40
-    m = bpy.data.materials.new('bg'); m.use_nodes = True; P = m.node_tree.nodes['Principled BSDF']; P.inputs['Base Color'].default_value = lin(bg); P.inputs['Roughness'].default_value = .9; P.inputs['Specular IOR Level'].default_value = .15
-    pr = [(-_s, 0), (5, 0)]+[(5+4*math.sin(t), 4-4*math.cos(t)) for t in np.linspace(.05, math.pi/2, 24)]+[(9, 40)]
-    V = []; F = []
-    for y, z in pr: V += [(-_s, y, z), (_s, y, z)]
-    for i in range(len(pr)-1): F.append((2*i, 2*i+1, 2*i+3, 2*i+2))
-    mesh('sweep', V, F, m)
-    def area(loc, p, sz, c=(1, 1, 1), t=look):
-        d = bpy.data.lights.new('a', 'AREA'); d.energy = p; d.size = sz; d.color = c; o = bpy.data.objects.new('a', d); bpy.context.collection.objects.link(o); o.location = loc; o.rotation_euler = (Vector(t)-Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); return o
-    area(key, keyp, size, (1, .965, .93)); area((4.2, 2.6, 3.2), 210, 1.4, (1, .93, .92)); area((3.5, -5, 3), 70, 4)
-    w = s.world.node_tree.nodes['Background']; c = lin(bg); w.inputs[0].default_value = tuple(.55*x+.45 for x in c[:3])+(1,); w.inputs[1].default_value = fill
+def studio(bg=OBSIDIAN, cam=(0, -7.2, 2.6), look=(0, 0, .75), lens=70, res=(1200, 1500), key=(-4.2, 2.6, 4.6), keyp=520, size=2.4, fill=.10, dof=.42, fire=1.):
+    """Low-key food photography: dark stone, one big soft window from behind, firelight on the other side."""
+    s = bpy.context.scene; _s = 40; m = bpy.data.materials.new('stone'); m.use_nodes = True; N = m.node_tree.nodes; L = m.node_tree.links; P = N['Principled BSDF']; tc = N.new('ShaderNodeTexCoord')
+    def tex(sc, d, r): n = N.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = sc; n.inputs['Detail'].default_value = d; n.inputs['Roughness'].default_value = r; n.inputs['Distortion'].default_value = .4; L.new(tc.outputs['Object'], n.inputs['Vector']); return n.outputs['Fac']
+    a = tex(.7, 10, .62); x = N.new('ShaderNodeValToRGB'); e = x.color_ramp.elements; c = lin(bg); e[0].position = .32; e[0].color = tuple(v*.55 for v in c[:3])+(1,); e[1].position = .72; e[1].color = tuple(v*1.9 for v in c[:3])+(1,); L.new(a, x.inputs[0]); L.new(x.outputs[0], P.inputs['Base Color'])
+    rr = N.new('ShaderNodeMapRange'); rr.inputs['To Min'].default_value = .30; rr.inputs['To Max'].default_value = .72; L.new(tex(1.6, 8, .6), rr.inputs['Value']); L.new(rr.outputs[0], P.inputs['Roughness'])
+    b1 = N.new('ShaderNodeBump'); b1.inputs['Strength'].default_value = .5; b1.inputs['Distance'].default_value = .06; L.new(a, b1.inputs['Height']); b2 = N.new('ShaderNodeBump'); b2.inputs['Strength'].default_value = .35; b2.inputs['Distance'].default_value = .012; L.new(tex(16, 8, .7), b2.inputs['Height']); L.new(b1.outputs[0], b2.inputs['Normal']); L.new(b2.outputs[0], P.inputs['Normal'])
+    mesh('ground', [(-_s, -_s, 0), (_s, -_s, 0), (_s, _s, 0), (-_s, _s, 0)], [(0, 1, 2, 3)], m)
+    def area(loc, p, sz, c, t=look):
+        d = bpy.data.lights.new('a', 'AREA'); d.shape = 'RECTANGLE'; d.energy = p; d.size, d.size_y = sz if isinstance(sz, tuple) else (sz, sz); d.color = lin(c)[:3]; o = bpy.data.objects.new('a', d); bpy.context.collection.objects.link(o); o.location = loc; o.rotation_euler = (Vector(t)-Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); return o
+    area(key, keyp, (size, size*1.3), '#fff0df'); area((-3.8, -5.6, 3.4), keyp*.30, 2.6, '#ffe9d2'); area((4.8, 1.6, 1.5), 330*fire, (1.2, 3), '#ff7a30'); area((3.6, -5.5, 1.2), 45*fire, 3, '#ff9650')
+    N = s.world.node_tree.nodes; e = N.new('ShaderNodeTexEnvironment'); e.image = bpy.data.images.load(__import__('os').path.abspath(f'{PH}/studio_small_01.hdr')); s.world.node_tree.links.new(e.outputs[0], N['Background'].inputs[0]); N['Background'].inputs[1].default_value = fill
+    lp = N.new('ShaderNodeLightPath'); mx = N.new('ShaderNodeMixShader'); dk = N.new('ShaderNodeBackground'); dk.inputs[0].default_value = lin('#151210'); wl = s.world.node_tree.links; wl.new(lp.outputs['Is Camera Ray'], mx.inputs[0]); wl.new(N['Background'].outputs[0], mx.inputs[1]); wl.new(dk.outputs[0], mx.inputs[2]); wl.new(mx.outputs[0], N['World Output'].inputs[0])
     cd = bpy.data.cameras.new('c'); cd.lens = lens; co = bpy.data.objects.new('c', cd); bpy.context.collection.objects.link(co); co.location = cam; co.rotation_euler = (Vector(look)-Vector(cam)).to_track_quat('-Z', 'Y').to_euler(); s.camera = co
     if dof: cd.dof.use_dof = True; cd.dof.focus_distance = (Vector(cam)-Vector(look)).length-.8; cd.dof.aperture_fstop = dof
     s.render.resolution_x, s.render.resolution_y = res; return co

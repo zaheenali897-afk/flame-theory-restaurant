@@ -1,29 +1,45 @@
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
-import kit
+import kit, hero as H
 OUT = os.environ.get('OUT', '/tmp/ft'); Q = float(os.environ.get('Q', 1)); os.makedirs(OUT, exist_ok=True)
 rnd = random.Random(8)
 
+def sesame(bun, count=230):
+    """Seeds pressed into the crown, following the scanned surface."""
+    R = random.Random(5); bpy.context.view_layer.update(); mat = M('seed'); base = None; got = []
+    for _ in range(9000):
+        if len(got) >= count: break
+        a, q = R.uniform(0, 6.283), 1.02*math.sqrt(R.random())
+        hit, p, n, _i = bun.ray_cast(Vector((q*math.cos(a), q*math.sin(a), 5)), Vector((0, 0, -1)))
+        if not hit or n.z < .30 or any((p-g).length < .066 for g in got) or R.random() < .3*(1-n.z): continue
+        got.append(p.copy())
+        if base is None: base = blob('seed', (.050, .030, .017), mat, .05, 3, seg=16); o = base
+        else: o = base.copy(); bpy.context.collection.objects.link(o)
+        o.parent = bun; o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = n.to_track_quat('Z', 'Y') @ Euler((R.uniform(-.2, .2), R.uniform(-.2, .2), R.uniform(0, 6.283))).to_quaternion(); o.location = p+n*.006; k = R.uniform(.85, 1.12); o.scale = (k, k*R.uniform(.9, 1.1), 1)
+
 def burger(kind='theory'):
-    z = 0; bun_bot(z); z = .31
-    lettuce(z+.12, 1.22, 1); z += .12
-    if kind != 'mushroom':
-        patty(z+.02, 1.12, .3, seed=1); z += .33; cheese(z+.04, 'bluecheese' if kind == 'blue' else 'cheddar', rot=25); z += .05
-    if kind == 'double': patty(z+.03, 1.1, .3, seed=2); z += .34; cheese(z+.04, rot=62); z += .06
-    if kind == 'mushroom':
-        for i in range(2):
-            pr = [(0, 0), (.7, -.02), (1.06, .0), (1.14, .07), (1.0, .22), (.6, .32), (0, .36)]
-            at(lathe('cap', pr, M('mushroom'), 160, 60, lambda p, a, t: [p[0]*(1+fbm(p, 1.6)*.16), p[1]*(1+fbm(p, 1.6)*.16), p[2]+fbm(p, 2)*.08]), (0, 0, z+.04)); z += .3
-            cheese(z+.08, 'mozz', rot=20+40*i, R=.75); z += .07
+    """The scanned-bun burger from hero.py, in the menu's four builds."""
+    H.R.seed(11); top, bot = H.buns(); up = lambda o, z, rot=0, x=0, y=0: at(o, (x, y, z), (0, 0, rot)); up(bot, 0); up(H.lettuce(1, 1.34, 1.1, .10), .62); z = .64
+    pale = dict(blue=dict(tone=('#e6dcc4', '#d8caa8'), veins='#5d6a78'), mushroom=dict(tone=('#eadfc6', '#dcc9a0'))).get(kind, {})
+    for i in range(2 if kind in ('double', 'mushroom') else 1):
+        if kind == 'mushroom':
+            m = H.Mat('cap'); n = m.noise(5, 9, .68); m.set(color=m.mix(m.ramp(n, .4, .66), '#6a4224', '#24130a'), rough=m.ramp(m.noise(7, 6), .35, .65, .22, .55), sss=.12, srad=(.5, .25, .1), sscale=.06, coat=.45, crough=.18).bump(m.noise(26, 8, .7), .5, .02)
+            up(lathe('cap', [(0, 0), (.7, -.02), (1.1, .0), (1.22, .08), (1.08, .24), (.66, .36), (0, .40)], m.m, 220, 90, lambda p, a, t, i=i: [p[0]*(1+fbm((p[0]+i*3, p[1], p[2]), 1.6)*.13), p[1]*(1+fbm((p[0]+i*3, p[1], p[2]), 1.6)*.13), p[2]+fbm((p[0]+i*3, p[1], p[2]), 2)*.09]), z)
+        else: up(H.patty(), z, 70*i)
+        c = H.cheese(**pale); up(c, z+.405, 38+34*i); z += .43
+    z += .045
     if kind == 'blue':
-        for i in range(9): onion_ring((rnd.uniform(-.5, .5), rnd.uniform(-.5, .5), z+.06+i*.012), rnd.uniform(.3, .55), (rnd.uniform(-8, 8), rnd.uniform(-8, 8), 0), 'onion_burnt', .055)
-        z += .14
+        m = H.Mat('jam'); m.set(color=m.mix(m.ramp(m.noise(5, 8, .65), .36, .62), '#a4602c', '#2c1209'), rough=m.ramp(m.noise(9, 5), .3, .7, .16, .4), sss=.3, srad=(.7, .3, .12), sscale=.06, coat=.6, crough=.1)
+        for i in range(26): a = rnd.uniform(0, 6.28); q = rnd.uniform(.2, .92); onion_ring((q*math.cos(a), q*math.sin(a), z+.02+.05*rnd.random()), rnd.uniform(.16, .34), (rnd.uniform(-16, 16), rnd.uniform(-16, 16), 0), 'onion_burnt', .036)[0].data.materials[0] = m.m
+        z += .13
     else:
-        for x, y in ((-.48, -.35), (.5, -.3), (.02, .52)): tomato_slice((x, y, z+.05), .55, (rnd.uniform(-3, 3), rnd.uniform(-3, 3), rnd.uniform(0, 90)))
-        z += .15
-        for x, y, r in ((-.5, -.3, .5), (.45, -.35, .55), (.1, .4, .6)): onion_ring((x, y, z+.04), r)
-        z += .08
-    lettuce(z+.08, 1.1, 5, .7); bun_top(z+.12); return z+.9
+        for i, (x, y) in enumerate(((-.50, -.42), (.55, -.36), (.03, .52))): t = H.tomato(i+1, .60); t.location = (x, y, z+.012*i); t.rotation_euler = (math.radians((-3, 3, 2)[i]), math.radians((4, -4, 1)[i]), i*1.3)
+        z += .135; om = H.onion_mat()
+        for i, (x, y, r) in enumerate(((-.42, -.30, .60), (.44, -.38, .55), (.12, .42, .62), (-.62, .28, .40), (.60, .22, .36))):
+            for o in H.onion(om, i, r): o.location = (x, y, z+.03+.022*i); o.rotation_euler = (math.radians(rnd.uniform(-5, 5)), math.radians(rnd.uniform(-5, 5)), rnd.uniform(0, 6))
+        z += .135
+    up(H.lettuce(2, 1.25, .85, .20), z); up(top, z+.015, 60)
+    if kind in ('theory', 'double'): sesame(top)
 
 def skewer(y, items, z, L=4.2, rot=0):
     g = [at(tube('stick', [(-L/2, 0, 0), (L/2, 0, 0)], .035, M('wood'), 12))]
@@ -31,14 +47,18 @@ def skewer(y, items, z, L=4.2, rot=0):
     for fn, w in items: g.append(fn(x+w/2)); x += w
     for o in g: o.location = Matrix.Rotation(math.radians(rot), 3, 'Z') @ Vector(o.location) + Vector((0, y, z)); o.rotation_euler.z += math.radians(rot)
 
+def KOFTA():
+    if 'kf' not in kit._M: kit._M['kf'] = H.beef(1.5, .055).m
+    return kit._M['kf']
+
 def kofta():
     plate(2.1, 'plate_blue')
     for i, (y, r) in enumerate(((-.62, 4), (.12, -3), (.86, 5))):
         s = i*9
-        f = tube('k', [(t, 0, 0) for t in np.linspace(-1.35, 1.35, 150)], lambda t: .27*min(1, (math.sin(math.pi*min(max(t, .002), .998))*6)**.5)+.012*math.sin(t*46), M('kofta'), 60, lambda q: fbm(q+Vector((s, 0, 0)), 3)*.10-.06*(noise.voronoi(q*5+Vector((s, 0, 0)))[0][0]-.3))
+        f = tube('k', [(t, 0, 0) for t in np.linspace(-1.35, 1.35, 150)], lambda t: .27*min(1, (math.sin(math.pi*min(max(t, .002), .998))*6)**.5)+.012*math.sin(t*46), KOFTA(), 60, lambda q: fbm(q+Vector((s, 0, 0)), 3)*.10-.06*(noise.voronoi(q*5+Vector((s, 0, 0)))[0][0]-.3))
         skewer(y, [(lambda x, f=f: at(f, (0, 0, 0)), 0)], .36, 4.4, r)
     for i in range(12): onion_ring((rnd.uniform(-1, .9), rnd.uniform(-1.1, 1.1), .66+rnd.uniform(-.03, .06)), rnd.uniform(.16, .28), (rnd.uniform(-25, 25), rnd.uniform(-25, 25), 0), w=.028)
-    herbs(18, (-1.2, 1), (-.8, 1), rnd=rnd)
+    herbs(26, (-1.2, 1), (-.8, 1), rnd=rnd)
     lemon_half((1.5, -.95, .3))
 
 def lemon_half(loc, rot=(-35, 10, 0)):
@@ -82,7 +102,7 @@ def flatbread(kind):
     if kind == 'tomato':
         for i in range(17): s = rnd.uniform(.15, .21); x, y = spot(s); at(blob('t', (s, s, s*.86), M('tomato_burnt'), .07, 1.6, 0, 64, i), (x, y, .17+s*.7), (rnd.uniform(0, 60), 0, rnd.uniform(0, 360)))
     else:
-        for i in range(20): x, y = spot(.2); onion_ring((x, y, .24+.02*(i % 3)), rnd.uniform(.18, .4), (rnd.uniform(-14, 14), rnd.uniform(-14, 14), 0), 'onion_burnt', .05)
+        for i in range(30): x, y = spot(.13); onion_ring((x, y, .24+.02*(i % 3)), rnd.uniform(.18, .4), (rnd.uniform(-14, 14), rnd.uniform(-14, 14), 0), 'onion_burnt', .032)
         for i in range(12): x, y = spot(.1); at(blob('m', (.2, .15, .07), M('mushroom'), .2, 1.4, .1, 40, i), (x, y, .26), (0, 0, rnd.uniform(0, 360)))
     for i in range(15): a = rnd.uniform(0, 6.28); q = rnd.uniform(.1, 1.35); leaf((q*math.cos(a), q*math.sin(a), .36), rnd.uniform(.26, .4), (rnd.uniform(-20, 20), rnd.uniform(-25, 5), rnd.uniform(0, 360)))
     smudge_salt(90, 1.4, .3)
@@ -143,14 +163,14 @@ def cheesecake():
 
 def meringue():
     plate(1.65, 'plate_dark'); lathe('base', [(0, 0), (.85, 0), (.9, .04), (.88, .26), (.84, .3), (0, .3)], M('crumb'), 128, 40, lambda p, a, t: [p[0]*(1+fbm(p, 5)*.03), p[1]*(1+fbm(p, 5)*.03), p[2]]).location.z = .08
-    m = food('mer', '#fffaf0', '#fdf3e2', 2, .4, .03, 10, .4, char=.42, chscale=2.6, chcol='#7a3411'); H = 1.75; Rr = .92
+    k = H.Mat('mer'); n = k.math('ADD', k.math('MULTIPLY', k.noise(2.1, 8, .62), .8), k.math('MULTIPLY', k.noise(9, 8, .7), .25)); z = k.math('ADD', n, k.ramp(k.xyz()[2], .2, 1.9, -.05, .16)); c = k.mix(k.ramp(z, .50, .62), '#efe3cd', '#cf8f45'); c = k.mix(k.ramp(z, .60, .70), c, '#7a3c14'); c = k.mix(k.ramp(z, .70, .78), c, '#22100a'); k.set(color=c, rough=.55, sss=.3, srad=(.6, .5, .4), sscale=.08).bump(k.noise(22, 6, .6), .25, .015); m = k.m
     def d(p, a, t):
         q = 1+.16*(1-abs(math.sin((a*8+t*5.2)/2))**1.1*2)*(1-t*.6); w = .10*t*t; return [p[0]*q+w*math.cos(t*6), p[1]*q+w*math.sin(t*6), p[2]+.05*fbm(p, 1.5)]
     lathe('mer', [(0, 0), (.6, .0), (.9, .12), (.95, .4), (.78, .75), (.55, 1.05), (.3, 1.4), (.1, 1.68), (0, 1.8)], m, 320, 160, d).location.z = .36
     for i in range(9): a = i/9*6.28; at(blob('b', (.12, .12, .11), M('tomato'), .03, 1, 0, 40, i), (1.18*math.cos(a), 1.18*math.sin(a), .21))
 
 def drink(kind):
-    col = {'lemonade': ('#ffd95a', 1.0), 'blue': ('#3a63ff', 2.1), 'berry': ('#e0284a', 1.8)}[kind]; Rr = .72; H = 2.35
+    col = {'lemonade': ('#ffd95a', 1.0), 'blue': ('#2a4a8c', 2.1), 'berry': ('#e0284a', 1.8)}[kind]; Rr = .72; H = 2.35
     lathe('glass', [(0, 0), (Rr*.9, 0), (Rr*.96, .03), (Rr, .12), (Rr*1.06, H-.02), (Rr*1.045, H+.01), (Rr*1.02, H-.02), (Rr*.955, .2), (Rr*.9, .16), (0, .16)], M('glass'), 128, 60, None, False)
     lathe('liq', [(0, .165), (Rr*.9, .165), (Rr*.962, .21), (Rr*1.005, H*.8), (0, H*.8)], liquid('l', *col), 128, 40, None, False)
     for i, (x, y, z, r) in enumerate(((-.22, -.2, 1.62, 15), (.27, .1, 1.72, 50), (-.05, .28, 1.2, 30), (.2, -.26, 1.05, 70), (-.25, .05, .62, 10), (.05, -.05, 2.08, 25))): at(blob('ice', (.25, .25, .25), M('ice'), .03, 1, .86, 48, i), (x, y, z), (r, r*1.7, r*.6))
@@ -162,20 +182,20 @@ def drink(kind):
         for i in range(3): at(blob('b', (.3,)*3, M('lemon'), .03, 1.2, 0, 64, i), (-1.3+i*.25, .9+i*.7, .29)) if kind == 'lemonade' and i < 2 else None
 
 # name: (build, bg, camera, look, lens)
-LOW = dict(cam=(0, -8.4, 1.75), look=(0, 0, .98), lens=78); TOP = dict(cam=(0, -5.6, 7.2), look=(0, -.05, .2), lens=62); MID = dict(cam=(.6, -7.2, 4.9), look=(0, 0, .3), lens=50)
+LOW = dict(cam=(0, -11.6, 2.5), look=(0, 0, 1.0), lens=95); TOP = dict(cam=(0, -5.6, 7.2), look=(0, -.05, .2), lens=62); MID = dict(cam=(.6, -7.2, 4.9), look=(0, 0, .3), lens=50)
 DISH = {
- 'theory-burger': (lambda: burger(), BLUSH, LOW), 'double-burn': (lambda: burger('double'), TOMATO, dict(cam=(0, -8.8, 1.9), look=(0, 0, 1.2), lens=76)),
- 'blue-flame-burger': (lambda: burger('blue'), COBALT, LOW), 'ember-mushroom': (lambda: burger('mushroom'), SAGE, LOW),
- 'beef-kofta': (kofta, BLUSH, MID), 'fire-chicken': (lambda: chunk_skewers('chicken'), COBALT, MID), 'halloumi-tomato': (lambda: chunk_skewers('halloumi'), TOMATO, MID),
- 'blistered-tomato-flatbread': (lambda: flatbread('tomato'), COBALT, TOP), 'burnt-onion-flatbread': (lambda: flatbread('onion'), BURGUNDY, TOP),
- 'fire-corn': (corn, BLUSH, dict(cam=(.2, -7.4, 4.6), look=(-.1, 0, .5), lens=46)), 'skin-on-fries': (fries, TOMATO, dict(cam=(0, -8.6, 3.0), look=(0, 0, 1.15), lens=72)), 'charred-tomatoes': (tomatoes, SAGE, dict(cam=(.4, -6.6, 5.0), look=(0, 0, .5), lens=60)),
- 'burnt-cheesecake': (cheesecake, BLUSH, dict(cam=(-1.2, -7.4, 3.0), look=(0, 0, .6), lens=72)), 'torched-meringue': (meringue, COBALT, dict(cam=(0, -8.2, 2.7), look=(0, 0, 1.0), lens=76)),
- 'smoked-lemonade': (lambda: drink('lemonade'), BLUSH, dict(cam=(0, -9.6, 2.2), look=(0, 0, 1.5), lens=78)), 'blue-flame-soda': (lambda: drink('blue'), TOMATO, dict(cam=(0, -9.6, 2.2), look=(0, 0, 1.5), lens=78)),
- 'burnt-berry-shrub': (lambda: drink('berry'), IVORY, dict(cam=(0, -9.6, 2.2), look=(0, 0, 1.5), lens=78)),
+ 'theory-burger': (lambda: burger(), OBSIDIAN, LOW), 'double-burn': (lambda: burger('double'), OBSIDIAN, dict(cam=(0, -11.8, 2.6), look=(0, 0, 1.2), lens=92)),
+ 'blue-flame-burger': (lambda: burger('blue'), OBSIDIAN, LOW), 'ember-mushroom': (lambda: burger('mushroom'), OBSIDIAN, dict(cam=(0, -11.8, 2.6), look=(0, 0, 1.2), lens=92)),
+ 'beef-kofta': (kofta, OBSIDIAN, MID), 'fire-chicken': (lambda: chunk_skewers('chicken'), OBSIDIAN, MID), 'halloumi-tomato': (lambda: chunk_skewers('halloumi'), OBSIDIAN, MID),
+ 'blistered-tomato-flatbread': (lambda: flatbread('tomato'), OBSIDIAN, TOP), 'burnt-onion-flatbread': (lambda: flatbread('onion'), OBSIDIAN, TOP),
+ 'fire-corn': (corn, OBSIDIAN, dict(cam=(.2, -7.4, 4.6), look=(-.1, 0, .5), lens=46)), 'skin-on-fries': (fries, OBSIDIAN, dict(cam=(0, -8.6, 3.0), look=(0, 0, 1.15), lens=72)), 'charred-tomatoes': (tomatoes, OBSIDIAN, dict(cam=(.4, -6.6, 5.0), look=(0, 0, .5), lens=60)),
+ 'burnt-cheesecake': (cheesecake, OBSIDIAN, dict(cam=(-1.2, -7.4, 3.0), look=(0, 0, .6), lens=72)), 'torched-meringue': (meringue, OBSIDIAN, dict(cam=(0, -8.2, 2.7), look=(0, 0, 1.0), lens=76)),
+ 'smoked-lemonade': (lambda: drink('lemonade'), OBSIDIAN, dict(cam=(0, -9.6, 2.2), look=(0, 0, 1.5), lens=78)), 'blue-flame-soda': (lambda: drink('blue'), OBSIDIAN, dict(cam=(0, -9.6, 2.2), look=(0, 0, 1.5), lens=78)),
+ 'burnt-berry-shrub': (lambda: drink('berry'), OBSIDIAN, dict(cam=(0, -9.6, 2.2), look=(0, 0, 1.5), lens=78)),
 }
 if __name__ == '__main__':
     for n in sys.argv[1:] or DISH:
         n, _, view = n.partition(':'); fn, bg, c = DISH[n]; rnd.seed(8); fresh(); fn(); c = dict(c)
         if view == 'b':  # tighter three-quarter detail
-            v = Vector(c['cam'])-Vector(c['look']); v = Matrix.Rotation(math.radians(32), 3, 'Z') @ v; v.z *= .75; c['cam'] = tuple(Vector(c['look'])+v*.8); c['lens'] *= 1.45; c['dof'] = .28
+            v = Vector(c['cam'])-Vector(c['look']); v = Matrix.Rotation(math.radians(32), 3, 'Z') @ v; v.z *= .75; c['cam'] = tuple(Vector(c['look'])+v*.8); c['lens'] *= 1.45; c['dof'] = .24
         studio(bg, res=(int(1120*Q), int(1400*Q)), **c); shoot(f"{OUT}/{n}{'-b' if view else ''}.png", 40 if Q > .6 else 28)
