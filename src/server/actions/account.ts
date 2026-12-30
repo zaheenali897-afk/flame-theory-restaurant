@@ -119,7 +119,12 @@ export async function createOwner(form: FormData) {
     const user = await db.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(7001)`;
       if (await tx.user.count({ where: { role: "OWNER" } })) throw new UserError("An owner already exists. Log in instead.");
-      return tx.user.create({ data: { email: d.email, passwordHash, role: "OWNER", profile: { create: { name: d.name } } } });
+      // Someone who already signed up as a customer becomes the owner, once they prove the account is theirs.
+      const old = await tx.user.findUnique({ where: { email: d.email }, select: { id: true, passwordHash: true } });
+      if (!old) return tx.user.create({ data: { email: d.email, passwordHash, role: "OWNER", profile: { create: { name: d.name } } } });
+      if (!(await verifyPassword(d.password, old.passwordHash))) throw new UserError("That email already has an account here. Enter the password you use for it, or choose another email.", { password: "Not this account's password" });
+      await tx.session.deleteMany({ where: { userId: old.id } });
+      return tx.user.update({ where: { id: old.id }, data: { role: "OWNER" } });
     });
     await startSession(user.id);
     return { next: "/admin" };
