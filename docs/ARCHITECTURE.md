@@ -13,7 +13,7 @@
 | `src/lib/cms/schema.ts` | The catalogue of page sections, styles and motion |
 | `src/components/cms` | How each section looks. The site and the editor use the same code |
 | `src/components/editor` | The visual editor |
-| `art` | Scripts that made the food pictures, the burger film and the fire loop |
+| `art` | Scripts that made the burger film and the fire loop |
 
 ## How a request works
 

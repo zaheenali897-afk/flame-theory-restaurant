@@ -48,7 +48,7 @@ The starter menu is a placeholder. Check every one of these with the kitchen and
 - privacy, terms and refund pages
 - address, phone, opening hours, timezone and currency (Admin, Settings)
 
-The food pictures and the burger on the home page are computer renders made for this brand, not photographs of real dishes. The fire is real, licensed footage ([sources](docs/DESIGN-SYSTEM.md#the-fire-and-the-burger)). Replace them in Admin, Images when you have your own.
+The food pictures are licensed stock photographs chosen to match each dish. They do not show this kitchen's own cooking. The fire and the burning charcoal are licensed footage, and only the burger in the hero is a 3D render ([sources](docs/DESIGN-SYSTEM.md#photographs)). Replace the photographs in Admin, Images when you have your own.
 
 ## Documents
 

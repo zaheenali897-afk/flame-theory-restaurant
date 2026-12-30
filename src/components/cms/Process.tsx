@@ -2,8 +2,12 @@
 import { useRef, useState } from "react";
 import { gsap, MOTION_OK, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { groundClass, type Section } from "@/lib/cms/schema";
+import { Coals } from "../site/Coals";
 import { Img } from "../site/Img";
 import { rows, str, Title } from "./bits";
+
+/** While the starter photo of embers is in the dial, real footage of burning charcoal plays over it. Any other picture is shown as it is. */
+const COALS = "/media/scene-embers-{w}.webp";
 
 /** A dial that turns one stage per screen of scroll. It is pinned with position: sticky, so scrolling stays native. */
 export function Process({ s }: { s: Section }) {
@@ -27,7 +31,7 @@ export function Process({ s }: { s: Section }) {
       <div className="motion-reduce:hidden" style={{ height: `${n * 90 + 60}svh` }}>
         <div className="sticky top-0 grid h-[100svh] min-h-[600px] grid-rows-[auto_1fr] items-center gap-4 overflow-hidden py-[calc(var(--header)+8px)] lg:grid-cols-[1.05fr_1fr] lg:grid-rows-1 lg:py-0">
           <div className="relative mx-auto aspect-square w-[min(86vw,46svh)] lg:ml-[-6vw] lg:w-[min(56vw,104svh)]">
-            <div className="absolute inset-[19%] overflow-hidden rounded-full"><div data-core className="h-full w-full"><Img url={str(s, "image")} alt={str(s, "alt")} sizes="(min-width:1024px) 40vw, 60vw" data-f="image" className="h-full w-full object-cover" /></div></div>
+            <div className="absolute inset-[19%] overflow-hidden rounded-full"><div data-core className="relative h-full w-full"><Img url={str(s, "image")} alt={str(s, "alt")} sizes="(min-width:1024px) 40vw, 60vw" data-f="image" className="h-full w-full object-cover" />{str(s, "image") === COALS && <Coals />}</div></div>
             <svg viewBox="0 0 600 600" className="absolute inset-0 h-full w-full overflow-visible" aria-hidden>
               <g ref={ring}>
                 {Array.from({ length: ticks }, (_, i) => { const major = i % 24 === 0, on = i <= at * 24; return <line key={i} x1="300" x2="300" y1={major ? 26 : 44} y2={major ? 74 : 62} stroke={on ? "var(--burnt)" : "currentColor"} strokeOpacity={on ? 1 : 0.45} strokeWidth={major ? 7 : 2.5} transform={`rotate(${(i / ticks) * 360 + 90} 300 300)`} style={{ transition: "stroke .3s, stroke-opacity .3s" }} />; })}

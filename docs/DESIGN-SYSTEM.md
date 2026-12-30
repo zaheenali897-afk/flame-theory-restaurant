@@ -16,7 +16,7 @@ They are CSS variables in `src/app/globals.css`, and owners can change them in S
 
 Orange is an accent. One main button per view, never a large orange field, no gold, no gradients of orange. Ivory on Burnt Orange measures 3.5:1, so it is only used for large bold lettering (19 px bold and up).
 
-Food is pictured on dark stone with one soft window behind it and firelight from the right.
+Food is shown in real photographs with natural colour. Dishes are cropped 4:5 with the food whole and near the middle. Dark settings are preferred, and no orange filter is laid over a picture. Only the hero burger is 3D.
 
 ## Type
 
@@ -50,7 +50,54 @@ Text meets 4.5:1 contrast in the default colours. Focus is always visible. Forms
 python3 art/hero.py seq 0 79 2 key    # and again with "fire"; PH=<Poly Haven folder> OUT=<frames folder>
 python3 art/film.py <frames folder> public/burger
 python3 art/hero.py layout src/components/cms/burger-layout.json   # where the notes attach
-OUT=<folder> PH=<Poly Haven folder> sh art/render_all.sh && node scripts/images.mjs <folder>
 ```
 
-**Sources.** Fire footage: [Mixkit](https://mixkit.co) clips 3463, 52284 and 52285, Mixkit Stock Video Free License. Bun scan, lighting and surface textures: [Poly Haven](https://polyhaven.com), CC0. All other food was modelled for this project.
+**Sources.** Fire footage: [Mixkit](https://mixkit.co) clips 3463, 52284 and 52285, Mixkit Stock Video Free License. Bun scan, lighting and surface textures: [Poly Haven](https://polyhaven.com), CC0.
+
+## Photographs
+
+`scripts/photos.json` lists every starter photograph with its Pexels number and crop. `node scripts/images.mjs <folder>` fetches the originals into that folder and writes the 480, 960 and 1600 pixel WebP files in `public/media`. After changing a picture, raise `MEDIA_VERSION` in `src/lib/image.ts`.
+
+All are used under the [Pexels licence](https://www.pexels.com/license/): free for commercial use, no credit required. They are stock photographs, not pictures of this restaurant's own dishes. Some are close matches rather than exact ones: the halloumi is on a plate instead of skewers, the Burnt Onion flatbread shows mushrooms and cheese without visible onion rings, the Blue Flame Burger has a pale melted cheese with no blue veins, and the lemonade is not made with burnt lemon.
+
+The dial on the home page plays `public/fire/coals`, an eight-second loop of real burning charcoal ([Pexels video 3769207](https://www.pexels.com/video/3769207/)), cropped square and with its pink cast corrected. It plays only while the section shows the starter embers photograph. Choose another picture in the editor and that picture is shown instead.
+
+| Used for | Source |
+| --- | --- |
+| theory-burger | [Pexels 2702674](https://www.pexels.com/photo/2702674/) |
+| theory-burger-b | [Pexels 30500760](https://www.pexels.com/photo/30500760/) |
+| double-burn, double-burn-b | [Pexels 10922931](https://www.pexels.com/photo/10922931/) |
+| blue-flame-burger, blue-flame-burger-b | [Pexels 1556698](https://www.pexels.com/photo/1556698/) |
+| ember-mushroom, ember-mushroom-b | [Pexels 10560076](https://www.pexels.com/photo/10560076/) |
+| beef-kofta | [Pexels 36890236](https://www.pexels.com/photo/36890236/) |
+| beef-kofta-b | [Pexels 37080236](https://www.pexels.com/photo/37080236/) |
+| fire-chicken | [Pexels 40262792](https://www.pexels.com/photo/40262792/) |
+| fire-chicken-b | [Pexels 31587881](https://www.pexels.com/photo/31587881/) |
+| halloumi-tomato | [Pexels 8751405](https://www.pexels.com/photo/8751405/) |
+| halloumi-tomato-b | [Pexels 40607633](https://www.pexels.com/photo/40607633/) |
+| blistered-tomato-flatbread | [Pexels 30478775](https://www.pexels.com/photo/30478775/) |
+| blistered-tomato-flatbread-b | [Pexels 35017347](https://www.pexels.com/photo/35017347/) |
+| burnt-onion-flatbread | [Pexels 17800212](https://www.pexels.com/photo/17800212/) |
+| burnt-onion-flatbread-b | [Pexels 11432059](https://www.pexels.com/photo/11432059/) |
+| fire-corn | [Pexels 27551886](https://www.pexels.com/photo/27551886/) |
+| fire-corn-b | [Pexels 2752650](https://www.pexels.com/photo/2752650/) |
+| skin-on-fries | [Pexels 1586942](https://www.pexels.com/photo/1586942/) |
+| skin-on-fries-b | [Pexels 39851023](https://www.pexels.com/photo/39851023/) |
+| charred-tomatoes, scene-heat | [Pexels 33984947](https://www.pexels.com/photo/33984947/) |
+| charred-tomatoes-b, scene-heat | [Pexels 36829357](https://www.pexels.com/photo/36829357/) |
+| burnt-cheesecake | [Pexels 6607317](https://www.pexels.com/photo/6607317/) |
+| burnt-cheesecake-b | [Pexels 38648017](https://www.pexels.com/photo/38648017/) |
+| torched-meringue | [Pexels 34712609](https://www.pexels.com/photo/34712609/) |
+| torched-meringue-b | [Pexels 33997743](https://www.pexels.com/photo/33997743/) |
+| smoked-lemonade | [Pexels 15153394](https://www.pexels.com/photo/15153394/) |
+| smoked-lemonade-b | [Pexels 8679352](https://www.pexels.com/photo/8679352/) |
+| blue-flame-soda, blue-flame-soda-b | [Pexels 17043046](https://www.pexels.com/photo/17043046/) |
+| burnt-berry-shrub | [Pexels 5947012](https://www.pexels.com/photo/5947012/) |
+| burnt-berry-shrub-b | [Pexels 5947009](https://www.pexels.com/photo/5947009/) |
+| scene-embers | [Pexels 41553329](https://www.pexels.com/photo/41553329/) |
+| scene-table | [Pexels 29253308](https://www.pexels.com/photo/29253308/) |
+| scene-tomatoes | [Pexels 33984950](https://www.pexels.com/photo/33984950/) |
+| scene-grill | [Pexels 9646843](https://www.pexels.com/photo/9646843/) |
+| scene-layers | [Pexels 28902881](https://www.pexels.com/photo/28902881/) |
+| scene-heat | [Pexels 17176613](https://www.pexels.com/photo/17176613/) |
+| scene-heat | [Pexels 41448220](https://www.pexels.com/photo/41448220/) |

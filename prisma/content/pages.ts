@@ -24,8 +24,8 @@ export const PAGES: SeedPage[] = [
       { title: "Coal", reading: "40 min", text: "Flames drop and the heat evens out. This is when the skewers go on." }, { title: "Ember", reading: "90 min", text: "Low, red and steady. Onions and mushrooms get buried and left alone." },
     ] }),
     s("heat", { heading: "Read the menu by heat", body: "The wider the name, the hotter the fire. Start at the top or work your way down.", limit: 7 }),
-    s("imageBand", { image: img("scene-table"), alt: "A table covered with burgers, skewers, flatbread and drinks", heading: "Order more than one thing. Share all of it.", button: link("Start an order", "/menu") }),
-    s("split", { heading: "One tomato, four temperatures", body: "Raw, it is sharp and wet. Warm, it turns sweet. Blistered, it goes smoky. Burnt, it tastes of the fire more than the fruit.\n\nWe use all four, in different places, on purpose.", image: img("scene-heat"), alt: "Four tomatoes in a row, from raw to charred", button: link("How we cook", "/story"), side: "left" }),
+    s("imageBand", { image: img("scene-table"), alt: "A tray of grilled skewers being shared, with a bowl of salad beside it", heading: "Order more than one thing. Share all of it.", button: link("Start an order", "/menu") }),
+    s("split", { heading: "One tomato, four temperatures", body: "Raw, it is sharp and wet. Warm, it turns sweet. Blistered, it goes smoky. Burnt, it tastes of the fire more than the fruit.\n\nWe use all four, in different places, on purpose.", image: img("scene-heat"), alt: "Four photographs of tomatoes: raw, roasted, blistered and charred on the grill", button: link("How we cook", "/story"), side: "left" }),
     s("offer", { heading: "Your offer goes here", body: "Create a coupon first, then add its code to this section and show it.", button: link("Order now", "/menu"), image: img("fire-corn"), alt: "Charred corn" }, { visible: false }),
     s("reviews", { heading: "What guests say", limit: 3 }),
     s("reserve", { heading: "Sit near the fire", body: "Pick a day and we will show you which times are free.", image: img("burnt-cheesecake"), alt: "A slice of burnt cheesecake" }),
@@ -49,12 +49,12 @@ export const PAGES: SeedPage[] = [
   { slug: "story", title: "Our story", description: "The idea behind the name: what happens to food at each temperature, and why we cook with fire.", sections: [
     s("pageHeader", { heading: "It starts with a theory", body: "Cooking is mostly a question of how hot, and for how long. Fire is the oldest way to ask it.", image: img("scene-embers"), alt: "Embers glowing" }, { styles: { base: { bg: "#171715", text: "#f1e8d8", headingSize: 9 } } }),
     s("statement", { text: "The colour of a flame tells you how hot it is. Red is the coolest. Then orange, then yellow. Blue is the hottest, and it is the one people trust the least.", button: link("", "") }),
-    s("process", { heading: "What heat does to food", image: img("scene-heat"), alt: "Tomatoes from raw to charred", steps: [
+    s("process", { heading: "What heat does to food", image: img("scene-grill"), alt: "Spiced chicken cooking over glowing coals", steps: [
       { title: "Fat melts", reading: "60°C", text: "Cheese slumps, butter runs, meat starts to loosen." }, { title: "Water leaves", reading: "100°C", text: "Until the surface is dry, nothing can brown. This is the patient part." },
       { title: "Things turn brown", reading: "140°C", text: "Proteins and sugars react and make hundreds of new flavours. Toast, crust and roast all begin here." }, { title: "Sugar darkens", reading: "170°C", text: "Sweet becomes nutty, then bitter. Onions live on this line." }, { title: "Char", reading: "200°C", text: "A little is smoke and bite. A lot is a mistake. Knowing the difference is the job." },
     ] }),
     s("split", { heading: "Why not just use an oven?", body: "We do, for bread and cheesecake. But an oven heats the air and waits. Fire heats the surface now, and fat falling on coals sends flavour straight back up.\n\nIt is harder to control. That is why we measure it.", image: img("beef-kofta"), alt: "Beef kofta", button: link("See the skewers", "/menu/skewers"), side: "right" }),
-    s("imageBand", { image: img("scene-heat"), alt: "Four tomatoes from raw to charred", heading: "The theory, in four tomatoes.", button: link("Taste it", "/menu") }),
+    s("imageBand", { image: img("scene-tomatoes"), alt: "A tray of roasted tomatoes", heading: "The theory, in a tray of tomatoes.", button: link("Taste it", "/menu") }),
   ] },
   { slug: "contact", title: "Contact", description: "Write to us, find our address and check our opening hours.", sections: [
     s("pageHeader", { heading: "Talk to us", body: "Questions, large groups, allergies or something that went wrong. All of it reaches the same people." }), s("contact", { heading: "Send a message", body: "Include your order number if this is about an order." }, { styles: { base: { padTop: 24 } } }), s("visit", { heading: "Where and when" }, { styles: { base: { bg: "#f1e8d8", text: "#171715" } } }),

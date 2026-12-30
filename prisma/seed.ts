@@ -14,7 +14,7 @@ import { PAGES } from "./content/pages";
 const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DIRECT_URL ?? process.env.DATABASE_URL }) });
 const template = (name: string) => `/media/${name}-{w}.webp`;
 
-const SCENES: Record<string, string> = { "scene-heat": "Four tomatoes in a row, from raw to charred", "scene-embers": "Glowing embers", "scene-table": "A table covered with burgers, skewers, flatbread and drinks", "scene-layers": "The layers of a burger, separated in the air" };
+const SCENES: Record<string, string> = { "scene-heat": "Four photographs of tomatoes: raw, roasted, blistered and charred on the grill", "scene-embers": "Glowing charcoal embers", "scene-table": "A tray of grilled skewers being shared, with a bowl of salad beside it", "scene-layers": "Melted cheese being poured over a burger on the grill plate", "scene-grill": "Spiced chicken cooking over glowing coals", "scene-tomatoes": "A tray of roasted tomatoes" };
 
 async function media(name: string, label: string, alt: string, folder: string) {
   const files = [480, 960, 1600].map((w) => `public/media/${name}-${w}.webp`);
