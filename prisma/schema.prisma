@@ -164,6 +164,7 @@ model Product {
   cartItems   CartItem[]
   orderItems  OrderItem[]
   reviews     Review[]
+  posts        Post[]
 
   @@index([categoryId, position])
   @@index([available, featured])
@@ -415,6 +416,28 @@ model PageRevision {
   author    User?    @relation(fields: [authorId], references: [id], onDelete: SetNull)
 
   @@unique([pageId, number])
+}
+
+model Post {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  title       String
+  topic       String    @default("")
+  excerpt     String    @default("")
+  cover       String    @default("")
+  coverAlt    String    @default("")
+  /// Text and image blocks, checked by lib/blog-schema.ts.
+  blocks      Json      @default("[]")
+  /// The dish shown under the article.
+  productId   String?
+  published   Boolean   @default(false)
+  /// Set the first time the article goes live, and kept after that.
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  product     Product?  @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@index([published, publishedAt])
 }
 
 model Media {

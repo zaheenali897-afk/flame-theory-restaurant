@@ -43,5 +43,22 @@
     { "id": 33984947, "crop": [0.2, 0.4, 0.3] },
     { "id": 36829357, "crop": [0.54, 0.66, 0.45] },
     { "id": 41448220, "crop": [0.36, 0.2, 0.33] }
-  ], "ratio": 1.2 }
+  ], "ratio": 1.2 },
+  "blog-charcoal-chimney": { "id": 8477224, "crop": [0, 0.2, 1], "ratio": 0.625 },
+  "blog-grill-alight": { "id": 5636929, "crop": [0.001, 0, 0.998], "ratio": 0.667 },
+  "blog-ashed-coals": { "id": 31348752, "crop": [0, 0.3, 1], "ratio": 0.667 },
+  "blog-oven-fire": { "id": 18126715, "crop": [0, 0, 1], "ratio": 0.625 },
+  "blog-split-logs": { "id": 10201577, "crop": [0, 0.1, 1], "ratio": 0.667 },
+  "blog-gas-flame": { "id": 266896, "crop": [0, 0.1, 1], "ratio": 0.667 },
+  "blog-searing-pan": { "id": 4253299, "crop": [0, 0, 1], "ratio": 0.625 },
+  "blog-brown-crust": { "id": 12335533, "crop": [0, 0.45, 1], "ratio": 0.667 },
+  "blog-kitchen-line": { "id": 17086289, "crop": [0, 0.42, 1], "ratio": 0.667 },
+  "blog-kofta-coals": { "id": 41010337, "crop": [0, 0.36, 1], "ratio": 0.625 },
+  "blog-coriander-seed": { "id": 10487771, "crop": [0.001, 0, 0.998], "ratio": 0.667 },
+  "blog-cheesecake-cutting": { "id": 38648016, "crop": [0, 0, 1], "ratio": 0.625 },
+  "blog-cheesecake-crumb": { "id": 6205868, "crop": [0, 0.17, 1], "ratio": 1.25 },
+  "blog-cream-cheese": { "id": 7525004, "crop": [0, 0.5, 1], "ratio": 0.667 },
+  "blog-corn-cut": { "id": 41419047, "crop": [0, 0, 1], "ratio": 0.625 },
+  "blog-corn-grill": { "id": 11572455, "crop": [0.001, 0, 0.999], "ratio": 0.667 },
+  "blog-corn-dressed": { "id": 12242700, "crop": [0, 0.02, 1], "ratio": 1.25 }
 }

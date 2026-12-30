@@ -272,13 +272,14 @@ export async function deleteMessage(messageId: string) {
 
 // ---- media ----
 async function mediaUsage(url: string) {
-  const [images, categories, revisions, sections, settings] = await Promise.all([
+  const [images, categories, revisions, sections, settings, posts] = await Promise.all([
     db.productImage.findMany({ where: { url }, select: { product: { select: { name: true } } } }), db.category.findMany({ where: { image: url }, select: { name: true } }),
     db.$queryRaw<{ title: string }[]>`SELECT p.title FROM "Page" p JOIN "PageRevision" r ON r.id = p."publishedRevisionId" WHERE position(${url} in r.sections::text) > 0`,
     db.$queryRaw<{ title: string }[]>`SELECT DISTINCT p.title FROM "Page" p JOIN "PageSection" s ON s."pageId" = p.id WHERE position(${url} in s.content::text || s.styles::text) > 0`,
     db.$queryRaw<{ key: string }[]>`SELECT key FROM "Setting" WHERE position(${url} in value::text) > 0`,
+    db.$queryRaw<{ title: string }[]>`SELECT title FROM "Post" WHERE cover = ${url} OR position(${url} in blocks::text) > 0`,
   ]);
-  return [...new Set([...images.map((i) => `Dish: ${i.product.name}`), ...categories.map((c) => `Category: ${c.name}`), ...revisions.map((r) => `Page: ${r.title}`), ...sections.map((r) => `Page: ${r.title}`), ...settings.map(() => "Settings")])];
+  return [...new Set([...images.map((i) => `Dish: ${i.product.name}`), ...categories.map((c) => `Category: ${c.name}`), ...revisions.map((r) => `Page: ${r.title}`), ...sections.map((r) => `Page: ${r.title}`), ...settings.map(() => "Settings"), ...posts.map((p) => `Article: ${p.title}`)])];
 }
 export async function getMediaUsage(mediaId: string) {
   return run(async () => { await requirePermission("media"); const m = await db.media.findUnique({ where: { id: id.parse(mediaId) } }); return m ? mediaUsage(m.url) : []; });
@@ -318,10 +319,12 @@ export async function replaceMedia(form: FormData) {
       db.$executeRaw`UPDATE "PageSection" SET content = replace(content::text, ${a}, ${b})::jsonb, styles = replace(styles::text, ${a}, ${b})::jsonb WHERE position(${a} in content::text || styles::text) > 0`,
       db.$executeRaw`UPDATE "PageRevision" SET sections = replace(sections::text, ${a}, ${b})::jsonb WHERE position(${a} in sections::text) > 0`,
       db.$executeRaw`UPDATE "Setting" SET value = replace(value::text, ${a}, ${b})::jsonb WHERE position(${a} in value::text) > 0`,
+      db.post.updateMany({ where: { cover: old.url }, data: { cover: next.url } }),
+      db.$executeRaw`UPDATE "Post" SET blocks = replace(blocks::text, ${a}, ${b})::jsonb WHERE position(${a} in blocks::text) > 0`,
     ]);
     if (old.storage !== "static") await deleteStored(old);
     await db.media.delete({ where: { id: old.id } });
-    expire("catalog", "settings", ...(await db.page.findMany({ select: { slug: true } })).map((p) => `page:${p.slug}`));
+    expire("catalog", "settings", "blog", ...(await db.page.findMany({ select: { slug: true } })).map((p) => `page:${p.slug}`));
     await audit(user.id, "media.replace", old.name);
     return { id: next.id };
   }, "Image replaced everywhere it was used.");

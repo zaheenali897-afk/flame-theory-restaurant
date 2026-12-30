@@ -27,10 +27,10 @@ export function Header({ settings }: { settings: Pick<Settings, "brand" | "navig
       <div className="flex h-(--header) items-center justify-between gap-3 px-(--gutter) sm:gap-6">
         <Link href="/" className="no-underline" aria-label={`${brand.name}, home`}>{logo}</Link>
         <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
-          {navigation.links.map((l) => <Link key={l.href} href={l.href} aria-current={path === l.href ? "page" : undefined} className="px-3.5 py-3 font-bold no-underline transition-[font-stretch] duration-300 hover:[font-stretch:115%] aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8">{l.label}</Link>)}
+          {navigation.links.map((l) => <Link key={l.href} href={l.href} aria-current={path === l.href ? "page" : undefined} className="whitespace-nowrap px-2.5 py-3 font-bold no-underline transition-[font-stretch] duration-300 hover:[font-stretch:115%] aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8 xl:px-3.5">{l.label}</Link>)}
         </nav>
         <div className="flex items-center gap-2">
-          <Link href={me?.staff ? "/admin" : me ? "/account" : "/login"} className="hidden px-3 py-3 font-bold no-underline hover:underline sm:block">{me?.staff ? "Admin" : me ? "Account" : "Log in"}</Link>
+          <Link href={me?.staff ? "/admin" : me ? "/account" : "/login"} className="hidden whitespace-nowrap px-3 py-3 font-bold no-underline hover:underline sm:block">{me?.staff ? "Admin" : me ? "Account" : "Log in"}</Link>
           <button type="button" onClick={openCart} className={`btn btn-sm max-sm:px-3 ${solid || clear ? "btn-light" : ""}`}>Order<span className="tabular-nums" aria-label={`${cart?.count ?? 0} items`}>{cart?.count ?? 0}</span></button>
           <button type="button" onClick={() => menu.current?.showModal()} className="btn btn-line btn-sm max-sm:px-3 lg:hidden">Menu</button>
         </div>

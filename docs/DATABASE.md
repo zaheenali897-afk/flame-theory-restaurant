@@ -28,3 +28,7 @@ Commit the new folder. The next production build applies it. Take a Neon branch 
 ## Production
 
 Neon project `flame-theory-production` (`silent-tooth-16461318`), database `flame_theory`, Singapore. It belongs only to this site. The app uses the pooled address and migrations use the direct one.
+
+## Articles
+
+`Post.blocks` holds text and pictures, checked by `src/lib/blog-schema.ts` on the way in and out. Visitors only see posts with `published` set.

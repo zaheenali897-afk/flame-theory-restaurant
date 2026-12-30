@@ -33,6 +33,17 @@ Under **Dishes**, open a dish to change its price, pictures, heat, labels and al
 
 **Save draft** keeps your work private. **Publish** makes it live. **History** holds every published version; load one into the draft, look at it, then publish. Undo is Ctrl+Z.
 
+## Blog
+
+**Blog**, then **New article**. An article is a list of texts and pictures that you can move up and down.
+
+- Start a line with `## ` for a heading or `- ` for a list. Write a link as `[our menu](/menu)`.
+- **Save draft** keeps it private; **Preview draft** shows it to staff only. **Publish** puts it live and needs a main picture. **Take it down** makes it a draft again.
+- Articles with the same **Topic** are grouped under one button on the blog page.
+- **Dish to show at the end** links the article to the menu.
+
+The six starter articles are general cooking advice. Read them before you rely on them, and edit or delete any that do not suit you.
+
 ## Images
 
 Drop files anywhere on the page. JPEG, PNG, WebP or AVIF, up to 4 MB. "Used in" shows where a picture appears, and pictures in use cannot be deleted. **Replace** swaps one everywhere at once. Write a short description for each, because some visitors hear it instead of seeing the picture.

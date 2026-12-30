@@ -47,5 +47,5 @@ export const DEFAULT_SETTINGS: Settings = {
   hours: { timezone: "UTC", days: [weekday, { ...weekday, closed: true }, weekday, weekday, weekday, { ...weekday, close: "23:59" }, { ...weekday, close: "23:59" }], closedDates: [] },
   ordering: { acceptingOrders: true, delivery: true, pickup: true, currency: "USD", deliveryFee: 399, freeDeliveryOver: 5000, minimumOrder: 1000, deliveryArea: "", deliveryEstimate: "35 to 50 minutes", pickupEstimate: "20 minutes", taxPercent: 0, taxIncluded: true, taxLabel: "Tax", cashOnDelivery: true, payAtCounter: true },
   reservations: { enabled: true, slotMinutes: 30, guestsPerSlot: 24, maxParty: 10, leadHours: 2, daysAhead: 60, lastSeatingMinutes: 90 },
-  navigation: { links: [{ label: "Menu", href: "/menu" }, { label: "Story", href: "/story" }, { label: "Reserve", href: "/reservations" }, { label: "Reviews", href: "/reviews" }, { label: "Contact", href: "/contact" }], footerNote: "Cooked over live fire, one temperature at a time." },
+  navigation: { links: [{ label: "Menu", href: "/menu" }, { label: "Story", href: "/story" }, { label: "Blog", href: "/blog" }, { label: "Reserve", href: "/reservations" }, { label: "Reviews", href: "/reviews" }, { label: "Contact", href: "/contact" }], footerNote: "Cooked over live fire, one temperature at a time." },
 };

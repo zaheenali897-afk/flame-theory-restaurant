@@ -24,19 +24,3 @@ export function Cta({ s, k = "button", className = "btn" }: { s: Section; k?: st
   const props = { "data-m": true, "data-f": k, className };
   return l.href.startsWith("/") ? <Link href={l.href} {...props}>{l.label}</Link> : <a href={l.href} {...props} {...(l.href.startsWith("https") && { rel: "noopener noreferrer", target: "_blank" })}>{l.label}</a>;
 }
-
-/** Headings, bullets and paragraphs from plain text. Text is never treated as HTML. */
-export function Rich({ text }: { text: string }) {
-  const out: React.ReactNode[] = [];
-  let list: string[] = [];
-  const flush = () => { if (list.length) out.push(<ul key={out.length} className="my-5 list-disc space-y-2 pl-6">{list.map((l, i) => <li key={i}>{l}</li>)}</ul>); list = []; };
-  for (const block of text.split("\n")) {
-    const line = block.trim();
-    if (line.startsWith("- ")) { list.push(line.slice(2)); continue; }
-    flush();
-    if (line.startsWith("## ")) out.push(<h2 key={out.length} className="mb-3 mt-12 text-3xl first:mt-0">{line.slice(3)}</h2>);
-    else if (line) out.push(<p key={out.length} className="my-4">{line}</p>);
-  }
-  flush();
-  return <div className="reading">{out}</div>;
-}

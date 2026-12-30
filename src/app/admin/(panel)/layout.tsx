@@ -12,7 +12,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   const groups = [
     show([{ href: "/admin", label: "Overview" }, { href: "/admin/orders", label: "Orders", count: orders, p: "orders" }, { href: "/admin/reservations", label: "Bookings", count: bookings, p: "reservations" }, { href: "/admin/reviews", label: "Reviews", count: reviews, p: "reviews" }]),
     show([{ href: "/admin/menu", label: "Dishes", p: "menu" }, { href: "/admin/menu/categories", label: "Categories", p: "menu" }, { href: "/admin/coupons", label: "Coupons", p: "coupons" }]),
-    show([{ href: "/admin/pages", label: "Pages", p: "content" }, { href: "/admin/media", label: "Images", p: "media" }]),
+    show([{ href: "/admin/pages", label: "Pages", p: "content" }, { href: "/admin/blog", label: "Blog", p: "content" }, { href: "/admin/media", label: "Images", p: "media" }]),
     show([{ href: "/admin/customers", label: "Customers", p: "customers" }, { href: "/admin/messages", label: "Messages", count: messages, p: "customers" }]),
     show([{ href: "/admin/settings", label: "Settings", p: "settings" }, { href: "/admin/team", label: "Team", p: "team" }]),
   ];
