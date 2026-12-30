@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "ui-ux-pro-max": {
+      "commit": "9c00727a6a09c2c210e4966de2592e899e3e5467",
+      "computedHash": "b098fbbd97e3e88afb13dcbb9eaff94c58fab23a17590ab552dfade7ff80606d",
+      "skillPath": "skills/ui-ux-pro-max/SKILL.md",
+      "source": "TrebuchetDynamics/kit",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
